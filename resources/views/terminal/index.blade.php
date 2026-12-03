@@ -3,11 +3,7 @@
 @section('title', 'Distributed Cluster Web Terminal')
 
 @section('content')
-<!-- Load xterm.js & Addons from CDN -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.min.css" />
-<script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xterm-addon-web-links@0.9.0/lib/xterm-addon-web-links.min.js"></script>
+{{-- xterm.js + Fit/WebLinks addons are bundled locally via Vite (resources/js/app.js) — no CDN. --}}
 
 <div x-data="clusterTerminal()" x-init="initTerminal()" class="space-y-4">
 
@@ -652,13 +648,13 @@
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="text-xs font-bold text-slate-700">Standalone Lightweight Python Daemon (Port 9000)</label>
-                        <button type="button" @click="copyAgentCommand('curl -sSL https://raw.githubusercontent.com/abhisheksharma007-cpu/ECO-Host/master/cocalc/deploy_receiver.py -o ~/deploy_receiver.py && nohup python3 -u ~/deploy_receiver.py --port 9000 --secret &quot;REDACTED-CLUSTER-SECRET&quot; > ~/receiver.log 2>&1 &')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1">
+                        <button type="button" @click="copyAgentCommand('curl -sSL https://raw.githubusercontent.com/abhisheksharma007-cpu/ECO-Host/master/cocalc/deploy_receiver.py -o ~/deploy_receiver.py && nohup python3 -u ~/deploy_receiver.py --port 9000 --secret &quot;YOUR_CLUSTER_SECRET&quot; > ~/receiver.log 2>&1 &')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1">
                             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                             <span>Copy Command</span>
                         </button>
                     </div>
                     <div class="bg-slate-900 text-slate-100 p-3 rounded-xl font-mono text-xs overflow-x-auto border border-slate-800 select-all">
-                        curl -sSL https://raw.githubusercontent.com/abhisheksharma007-cpu/ECO-Host/master/cocalc/deploy_receiver.py -o ~/deploy_receiver.py &amp;&amp; nohup python3 -u ~/deploy_receiver.py --port 9000 --secret "REDACTED-CLUSTER-SECRET" &gt; ~/receiver.log 2&gt;&amp;1 &amp;
+                        curl -sSL https://raw.githubusercontent.com/abhisheksharma007-cpu/ECO-Host/master/cocalc/deploy_receiver.py -o ~/deploy_receiver.py &amp;&amp; nohup python3 -u ~/deploy_receiver.py --port 9000 --secret "YOUR_CLUSTER_SECRET" &gt; ~/receiver.log 2&gt;&amp;1 &amp;
                     </div>
                 </div>
             </div>
@@ -668,13 +664,13 @@
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="text-xs font-bold text-slate-700">PowerShell 7+ / Windows Terminal Command</label>
-                        <button type="button" @click="copyAgentCommand('Invoke-WebRequest -Uri &quot;https://raw.githubusercontent.com/abhisheksharma007-cpu/ECO-Host/master/cocalc/deploy_receiver.py&quot; -OutFile &quot;deploy_receiver.py&quot;; python deploy_receiver.py --port 9000 --secret &quot;REDACTED-CLUSTER-SECRET&quot;')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1">
+                        <button type="button" @click="copyAgentCommand('Invoke-WebRequest -Uri &quot;https://raw.githubusercontent.com/abhisheksharma007-cpu/ECO-Host/master/cocalc/deploy_receiver.py&quot; -OutFile &quot;deploy_receiver.py&quot;; python deploy_receiver.py --port 9000 --secret &quot;YOUR_CLUSTER_SECRET&quot;')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1">
                             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                             <span>Copy Command</span>
                         </button>
                     </div>
                     <div class="bg-slate-900 text-slate-100 p-3 rounded-xl font-mono text-xs overflow-x-auto border border-slate-800 select-all">
-                        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/abhisheksharma007-cpu/ECO-Host/master/cocalc/deploy_receiver.py" -OutFile "deploy_receiver.py"; python deploy_receiver.py --port 9000 --secret "REDACTED-CLUSTER-SECRET"
+                        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/abhisheksharma007-cpu/ECO-Host/master/cocalc/deploy_receiver.py" -OutFile "deploy_receiver.py"; python deploy_receiver.py --port 9000 --secret "YOUR_CLUSTER_SECRET"
                     </div>
                     <p class="text-[11px] text-slate-500 mt-1">
                         Utilizes Windows <code class="font-mono text-indigo-600">GlobalMemoryStatusEx</code> ctypes API for authentic physical memory metrics.
@@ -693,13 +689,13 @@
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="text-xs font-bold text-slate-700">Android Termux 1-Line Setup</label>
-                        <button type="button" @click="copyAgentCommand('pkg update &amp;&amp; pkg install -y python git curl &amp;&amp; curl -sSL https://raw.githubusercontent.com/abhisheksharma007-cpu/ECO-Host/master/cocalc/deploy_receiver.py -o ~/deploy_receiver.py &amp;&amp; python ~/deploy_receiver.py --port 9000 --secret &quot;REDACTED-CLUSTER-SECRET&quot;')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1">
+                        <button type="button" @click="copyAgentCommand('pkg update &amp;&amp; pkg install -y python git curl &amp;&amp; curl -sSL https://raw.githubusercontent.com/abhisheksharma007-cpu/ECO-Host/master/cocalc/deploy_receiver.py -o ~/deploy_receiver.py &amp;&amp; python ~/deploy_receiver.py --port 9000 --secret &quot;YOUR_CLUSTER_SECRET&quot;')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1">
                             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                             <span>Copy Command</span>
                         </button>
                     </div>
                     <div class="bg-slate-900 text-slate-100 p-3 rounded-xl font-mono text-xs overflow-x-auto border border-slate-800 select-all">
-                        pkg update &amp;&amp; pkg install -y python git curl &amp;&amp; curl -sSL https://raw.githubusercontent.com/abhisheksharma007-cpu/ECO-Host/master/cocalc/deploy_receiver.py -o ~/deploy_receiver.py &amp;&amp; python ~/deploy_receiver.py --port 9000 --secret "REDACTED-CLUSTER-SECRET"
+                        pkg update &amp;&amp; pkg install -y python git curl &amp;&amp; curl -sSL https://raw.githubusercontent.com/abhisheksharma007-cpu/ECO-Host/master/cocalc/deploy_receiver.py -o ~/deploy_receiver.py &amp;&amp; python ~/deploy_receiver.py --port 9000 --secret "YOUR_CLUSTER_SECRET"
                     </div>
                     <p class="text-[11px] text-slate-500 mt-1">
                         Runs natively on Android via Termux, providing ARM64 compute, /proc/meminfo telemetry, and isolated command execution.

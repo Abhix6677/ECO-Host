@@ -13,61 +13,8 @@
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                        heading: ['Outfit', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                    },
-                    colors: {
-                        eh: {
-                            ground: '#FFFFFF',
-                            surface: '#EEF2FF',
-                            card: '#FFFFFF',
-                            cardBorder: '#E6E8F4',
-                            rule: '#E4E6F2',
-                            ink: '#1E1B4B',
-                            text: '#1B1B30',
-                            textMuted: '#5A5B77',
-                            textSubtle: '#6A6B85',
-                            primary: '#4F46E5',
-                            primary2: '#6366F1',
-                            primary3: '#818CF8',
-                            primaryDark: '#4338CA',
-                            mint: '#10B981',
-                            mintBright: '#34D399',
-                            star: '#F59E0B',
-                        },
-                        hostinger: {
-                            dark: '#F8FAFC',
-                            card: '#ffffff',
-                            cardHover: '#f1f5f9',
-                            border: '#E6E8F4',
-                            accent: '#4F46E5',
-                            glow: 'rgba(79, 70, 229, 0.15)'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
-    <!-- Alpine.js -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    {{-- Frontend assets bundled locally via Vite (Tailwind v4, Alpine.js, Lucide, xterm.js) — no CDNs. --}}
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
         :root {
@@ -90,7 +37,7 @@
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background-color: #F8FAFC;
             color: #1E1B4B;
         }
@@ -159,7 +106,7 @@
                             <div class="w-6 h-6 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600 font-bold shrink-0">
                                 <i data-lucide="check-circle-2" class="w-4 h-4"></i>
                             </div>
-                            <span class="font-semibold">{!! session('success') !!}</span>
+                            <span class="font-semibold">{{ session('success') }}</span>
                         </div>
                         <button @click="show = false" class="text-emerald-600 hover:text-emerald-900 p-1 rounded-md hover:bg-emerald-100/60 transition">
                             <i data-lucide="x" class="w-3.5 h-3.5"></i>
@@ -198,9 +145,6 @@
         </div>
     @endauth
 
-    <script>
-        lucide.createIcons();
-    </script>
     @stack('scripts')
 </body>
 </html>

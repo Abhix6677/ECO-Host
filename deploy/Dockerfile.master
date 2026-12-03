@@ -1,4 +1,4 @@
-# Multi-stage build for EcoHost Master (PHP 8.3 + Node 20)
+# Multi-stage build for EcoHost Master (PHP 8.4 + Node 20)
 FROM node:20-alpine AS frontend
 WORKDIR /app
 COPY package*.json ./
@@ -6,7 +6,7 @@ RUN npm ci --quiet
 COPY . .
 RUN npm run build
 
-FROM php:8.3-alpine AS runtime
+FROM php:8.4-alpine AS runtime
 WORKDIR /var/www
 
 # Install system dependencies and PHP extensions
@@ -42,6 +42,11 @@ RUN mkdir -p storage/framework/{cache,sessions,views} storage/logs storage/sites
     && touch database/database.sqlite \
     && chown -R www-data:www-data storage bootstrap/cache database
 
-EXPOSE 8000
+# Production runs php-fpm behind Caddy (see deploy/caddy/Caddyfile) — never
+# `php artisan serve`, which is a development-only server.
+# The baked public/ tree is copied into the shared master_public volume
+# at startup so Caddy (which has no copy of the app) can serve the built
+# frontend assets and resolve php-fpm script paths.
+EXPOSE 9000
 
-CMD ["sh", "-c", "php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000"]
+CMD ["sh", "-c", "mkdir -p /srv/public-shared && cp -r /var/www/public/. /srv/public-shared/ && php artisan migrate --force && php-fpm"]

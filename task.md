@@ -1,3 +1,5 @@
+> **Note — 2026-12-03:** Fixes F1–F20 from the 2026-12-03 launch-readiness audit are being implemented. The launch verdict is pending re-verification after the fixes land (re-run the full test suite and the live checks before any launch decision).
+
 # ECO-HOST Production Readiness Master Plan & Execution Roadmap
 
 **Document Status:** Master Working Document  

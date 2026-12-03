@@ -9,7 +9,7 @@
 ## 1. System Architecture Overview
 
 ECO-HOST follows a distributed master-worker topology:
-- **Master Node:** Runs the Laravel 12 control plane, Redis cache/failover locks, SQLite/MySQL database, edge ingress reverse proxy, and interactive web terminal server.
+- **Master Node:** Runs the Laravel 13 control plane, Redis cache/failover locks, SQLite/MySQL database, edge ingress reverse proxy, and interactive web terminal server.
 - **Compute Worker Nodes:** Lightweight Linux/Windows/Termux servers running zero-dependency Python 3 daemons (`ecohost_agent.py` and `deploy_receiver.py`).
 - **Edge Reverse Proxy:** Caddy 2 or Cloudflare Tunnel terminating wildcard HTTPS (`*.ecohost.local` or `*.yourdomain.com`) and on-demand customer domain SSL.
 
@@ -125,14 +125,9 @@ sudo systemctl enable --now ecohost-receiver
 ```
 
 ### Step 3: Register Worker Node with Master
-Run the registration command from the master server or UI:
+Run the registration command from the master server or UI (signature: `node:add {name} {base_url} {status=backup}` — `status` defaults to `backup`):
 ```bash
-php artisan node:add \
-    --name="Worker-Node-01" \
-    --base-url="http://192.168.1.50:8000" \
-    --agent-url="http://192.168.1.50:5000" \
-    --total-ram=4096 \
-    --cores=4
+php artisan node:add "Worker-Node-01" "http://192.168.1.50:8000"
 ```
 
 ---
@@ -145,8 +140,8 @@ cd /var/www/ecohost/deploy
 docker compose up -d
 ```
 The stack spins up:
-- `ecohost-master` on port 8000
-- `ecohost-redis` on port 6379
+- `ecohost-master` — php-fpm on internal port 9000 (not published; reached only through Caddy)
+- `ecohost-redis` — internal only (no published port)
 - `ecohost-caddy` on ports 80/443 with on-demand TLS
 
 ---
@@ -163,7 +158,10 @@ Caddy automatically handles wildcard subdomains and verifies customer domains ag
 ```caddy
 {
     on_demand_tls {
-        ask http://127.0.0.1:8000/api/domains/validate-ssl
+        # Ask check goes through Caddy's own internal :8080 listener —
+        # php-fpm speaks FastCGI, not HTTP, so Caddy cannot ask the
+        # master container directly.
+        ask http://127.0.0.1:8080/api/domains/validate-ssl
         interval 2m
         burst 10
     }
@@ -173,7 +171,9 @@ Caddy automatically handles wildcard subdomains and verifies customer domains ag
     tls {
         on_demand
     }
-    reverse_proxy 127.0.0.1:8000
+    root * /var/www/public
+    php_fastcgi master:9000
+    file_server
 }
 ```
 
@@ -195,9 +195,9 @@ Backups are archived in `storage/backups/` with `.sha256` checksums.
 
 ## 8. Post-Deployment Verification Checklist
 
-- [ ] Master health check returns HTTP 200: `curl -I http://localhost:8000/health`
+- [ ] Master health check returns HTTP 200: `curl -skI https://localhost/up` (through Caddy — the app health endpoint is `/up`; `/health` is only a Caddy-level probe in `deploy/caddy/Caddyfile`, not an app route)
 - [ ] Database migrations current: `php artisan migrate:status`
 - [ ] Redis cache reachable: `redis-cli ping` -> `PONG`
 - [ ] Node agent status verified: `php artisan nodes:monitor`
-- [ ] Ingress rate limiting active: `php artisan test --filter=IngressRoutingAndDomainTest`
+- [ ] Ingress rate limiting active: burst requests to `/live/` return 429 after 300/min (verified in the F1–F20 re-verification; see FIX-REPORT.md)
 - [ ] Background health probing scheduled: `php artisan websites:probe-health`

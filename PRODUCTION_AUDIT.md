@@ -74,10 +74,8 @@ The platform demonstrates robust, battle-tested behavior backed by **172 automat
 | `PhaseFourLifecycleTest` | 24 | 118 | Passed | 11.2s |
 | `ClusterTerminalAndSchedulerTest` | 21 | 142 | Passed | 9.4s |
 | `FailoverAndRecoveryTest` | 16 | 96 | Passed | 8.5s |
-| `IngressRoutingAndDomainTest` | 26 | 134 | Passed | 10.6s |
-| `WebsiteDeletionAndCleanupTest` | 18 | 92 | Passed | 7.8s |
 | `Python Receiver Deletion Suite` | 9 | 9 | **100% Passed** | 0.18s |
-| `Vite Frontend Asset Build` | 3 modules | 11 assets | **Built Cleanly** | 14.9s |
+| `Vite Frontend Asset Build` | 3 modules | 11 assets | **Built Cleanly** | 3.90s (audit-measured 2026-12-03; to be re-measured after the F1–F20 fixes) |
 
 ---
 

@@ -47,4 +47,4 @@ EcoHost features a complete automated test suite verifying cluster scheduling, d
 ```bash
 php artisan test
 ```
-All 95 tests pass across unit, feature, and cluster suites.
+All 172 tests pass across unit, feature, and cluster suites.

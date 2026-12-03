@@ -1,13 +1,13 @@
 # EcoHost - Project Instructions & Guidelines
 
 ## Tech Stack
-- **Backend**: Laravel 12 (PHP ^8.3), SQLite/MySQL/PostgreSQL, Redis / Cache Locks
+- **Backend**: Laravel 13 (PHP ^8.3), SQLite/MySQL/PostgreSQL, Redis / Cache Locks
 - **Node Agents**: Python 3.8+ (Zero external dependencies; standard library only: `http.server`, `subprocess`, `ctypes`, `threading`, `json`)
 - **Frontend**: Blade, Alpine.js, Tailwind CSS v4, Vite 8, Lucide Icons, xterm.js 5.3 + Fit/WebLinks addons
-- **Testing**: PHPUnit 12 (161 feature & unit tests, 818 assertions), Python unittest
+- **Testing**: PHPUnit 12 (172 feature & unit tests, 873 assertions), Python unittest
 
 ## Testing & Verification Commands
-- **Run PHP Tests**: `php artisan test` (161 tests across lifecycle, failover, terminal, AI, cluster)
+- **Run PHP Tests**: `php artisan test` (172 tests across lifecycle, failover, terminal, AI, cluster)
 - **Run Single Test**: `php artisan test --filter=ClusterTerminalAndSchedulerTest`
 - **Run Python Receiver Tests**: `python -m unittest tests/test_deploy_receiver_deletion.py`
 - **Compile Python Agents**: `python -m py_compile cocalc/ecohost_agent.py cocalc/ecohost_shard_runner.py cocalc/deploy_receiver.py`

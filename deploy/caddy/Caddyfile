@@ -1,9 +1,24 @@
 {
-    # Global on-demand TLS configuration
+    # Global on-demand TLS configuration.
+    # The ask check is served by Caddy itself on an internal loopback
+    # listener: php-fpm speaks FastCGI, not HTTP, so Caddy cannot ask
+    # the master container directly.
     on_demand_tls {
-        ask http://master:8000/api/domains/validate-ssl
+        ask http://127.0.0.1:8080/api/domains/validate-ssl
         interval 2m
         burst 10
+    }
+}
+
+# Internal loopback endpoint for the on-demand TLS ask check only.
+:8080 {
+    bind 127.0.0.1
+    root * /var/www/public
+    handle /api/domains/validate-ssl {
+        php_fastcgi master:9000
+    }
+    handle {
+        respond "Not found" 404
     }
 }
 
@@ -13,16 +28,21 @@
         on_demand
     }
 
-    # Pass client real IP and protocol headers
-    reverse_proxy master:8000 {
+    # Static files come from the shared master_public volume
+    # (populated by the master container at startup — see Dockerfile.master).
+    root * /var/www/public
+    php_fastcgi master:9000 {
         header_up X-Real-IP {remote_host}
         header_up X-Forwarded-For {remote_host}
         header_up X-Forwarded-Proto {scheme}
     }
+    file_server
 }
 
 # HTTP to HTTPS redirect & health probes
 :80 {
+    root * /var/www/public
+
     # Expose health probe directly for monitoring agents
     handle /health {
         respond "OK" 200
@@ -30,7 +50,7 @@
 
     # SSL validation challenge hook
     handle /api/domains/validate-ssl {
-        reverse_proxy master:8000
+        php_fastcgi master:9000
     }
 
     # Default redirect to HTTPS

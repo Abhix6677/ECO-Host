@@ -11,7 +11,7 @@
 
 ECO-HOST operates across four distinct trust boundaries:
 1. **Public Edge / Untrusted Internet:** External HTTP visitors, custom domain DNS queries, and tenant file upload requests.
-2. **Master Control Plane (Laravel 12):** Central management server handling authentication, tenant isolation, database persistence, and orchestration.
+2. **Master Control Plane (Laravel 13):** Central management server handling authentication, tenant isolation, database persistence, and orchestration.
 3. **Compute Node Cluster (`cocalc/` Python Agents):** Distributed worker nodes executing customer static sites, dynamic PHP/Node apps, and terminal sessions.
 4. **Internal Admin & AI Diagnostic Plane:** Terminal session websockets, node heartbeat APIs, and LLM diagnostic tools.
 
@@ -44,21 +44,14 @@ ECO-HOST operates across four distinct trust boundaries:
 ### 2.1 Zip Bombs & Decompression Resource Exhaustion
 - **Attack Vector:** An attacker uploads a crafted recursive zip archive (e.g. 42.zip or dense zeros) that expands from 1 MB to 50 GB, crashing node storage.
 - **Defensive Mechanism (`ZipValidationService.php`):**
-  - Enforces `MAX_UNCOMPRESSED_BYTES` (500 MB maximum decompressed size).
-  - Enforces `MAX_FILE_COUNT` (10,000 files maximum).
-  - Enforces `MAX_COMPRESSION_RATIO` (100:1 maximum compression factor).
+  - Limits are enforced in `ZipValidationService` (see code) — this document does not restate the numeric limits, which are set in code.
   - Pre-scans zip headers without extracting to disk. Rejects archive instantly if thresholds are exceeded.
 
 ### 2.2 Path Traversal & Arbitrary File Overwrite
 - **Attack Vector:** An attacker crafts filenames containing `../../../../etc/passwd` or `..\..\..\Windows\System32` to escape site docroots.
 - **Defensive Mechanism:**
-  - `ZipValidationService::validateZipContents()` blocks any entry containing `..`, absolute paths (`/` or `C:\`), or NUL bytes (`\0`).
-  - Python `deploy_receiver.py` sanitizes extraction targets via `os.path.commonpath()` verification:
-    ```python
-    dest_path = os.path.abspath(os.path.join(target_dir, member))
-    if os.path.commonpath([target_dir, dest_path]) != target_dir:
-        raise SecurityException("Path traversal attempted")
-    ```
+  - `ZipValidationService::validateZipContents()` blocks any entry containing `..` or absolute paths (`/` or `C:\`).
+  - Python `deploy_receiver.py` sanitizes extraction targets with an entry-name check before extraction: entries starting with `/`, containing `..`, starting with `\`, or containing `:` are rejected (it does not use `os.path.commonpath()`).
 
 ### 2.3 Dangerous Executable Uploads in Static Sites
 - **Attack Vector:** Uploading `.php`, `.phtml`, `.exe`, `.sh`, or `.py` scripts inside static website packages to trigger remote code execution.
@@ -91,13 +84,13 @@ ECO-HOST operates across four distinct trust boundaries:
 
 | OWASP Vulnerability Category | EcoHost Status | Enforced Control |
 | :--- | :--- | :--- |
-| **A01: Broken Access Control** | **Protected** | Sanctum authentication, user ownership checks (`$website->user_id === Auth::id()`), admin role middleware. |
+| **A01: Broken Access Control** | **Protected** | User ownership checks (`$website->user_id === Auth::id()`), admin role middleware. |
 | **A02: Cryptographic Failures** | **Protected** | Bcrypt hashing (12 rounds), HTTPS edge enforcement, SHA-256 token verification, random domain verification tokens. |
-| **A03: Injection (SQL / Command)** | **Protected** | Eloquent PDO parameterized queries, strict whitelist arguments in Python `subprocess.run(..., shell=False)`. |
+| **A03: Injection (SQL / Command)** | **Protected** | Eloquent PDO parameterized queries; supervised site/terminal commands run via Python `subprocess` with `shell=True` by design (whitelisted, supervised commands only). |
 | **A04: Insecure Design** | **Protected** | Discrete partitioned memory, atomic failover locks (`ecohost:failover:global_lock`), zero-leak deletion tombstones. |
 | **A05: Security Misconfiguration** | **Protected** | Production `.env.example` guardrails, disabled debug mode in production, systemd sandbox isolation (`ProtectSystem=full`). |
-| **A06: Vulnerable & Outdated Components**| **Protected** | Laravel 12 on PHP 8.3; zero external dependencies in Python node agents (Python standard library only). |
-| **A07: Identification & Auth Failures** | **Protected** | Rate-limited login endpoints, session regeneration on login, CSRF tokens on state-changing web routes. |
+| **A06: Vulnerable & Outdated Components**| **Protected** | Laravel 13 on PHP 8.4; zero external dependencies in Python node agents (Python standard library only). |
+| **A07: Identification & Auth Failures** | **Protected** | Throttled login, registration, heartbeat and node-registration endpoints, session regeneration on login, CSRF tokens on state-changing web routes. |
 | **A08: Software & Data Integrity** | **Protected** | SHA-256 deployment package archiving, package checksum validation during rollback and backup. |
 | **A09: Security Logging & Monitoring** | **Protected** | Ingress access logging, health probe historical tracking (`WebsiteHealthProbe`), failover event logs (`FailoverEventLog`). |
 | **A10: Server-Side Request Forgery** | **Protected** | Domain verification checks DNS TXT records strictly (`ecohost-verify=<token>`); ingress targets strictly bound to active nodes. |
