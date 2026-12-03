@@ -22,13 +22,39 @@ class PhaseOneAuthAndDashboardTest extends TestCase
         $response = $this->post('/register', [
             'name' => 'Hostinger Admin',
             'email' => 'admin@ecohost.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
+            'password' => 'password1234',
+            'password_confirmation' => 'password1234',
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect('/dashboard');
+        // Registration stays open but the account is unverified until the
+        // email link is clicked (F14): the user lands on the notice page.
+        $response->assertRedirect('/email/verify');
         $this->assertDatabaseHas('users', ['email' => 'admin@ecohost.com']);
+        $this->assertNull(User::where('email', 'admin@ecohost.com')->first()->email_verified_at);
+    }
+
+    public function test_registration_rejects_short_passwords(): void
+    {
+        $response = $this->post('/register', [
+            'name' => 'Short Pass',
+            'email' => 'short@ecohost.com',
+            'password' => 'password123', // 11 chars — below the 12 minimum (F14)
+            'password_confirmation' => 'password123',
+        ]);
+
+        $response->assertSessionHasErrors('password');
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['email' => 'short@ecohost.com']);
+    }
+
+    public function test_unverified_users_are_redirected_to_email_verification(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $response = $this->actingAs($user)->get('/dashboard');
+
+        $response->assertRedirect('/email/verify');
     }
 
     public function test_login_screen_can_be_rendered(): void

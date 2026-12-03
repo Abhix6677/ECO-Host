@@ -25,6 +25,7 @@ from cocalc.deploy_receiver import (
     safe_delete_path,
     get_path_size,
 )
+from cocalc import deploy_receiver as receiver_module
 
 
 class TestDeployReceiverDeletion(unittest.TestCase):
@@ -315,6 +316,42 @@ class TestDeployReceiverDeletion(unittest.TestCase):
         self.assertFalse(domain_folder.exists())
         # Other folder remains 100% untouched
         self.assertTrue(other_folder.exists())
+
+
+class TestReceiverAuthFailClosed(unittest.TestCase):
+    """F1/F2: _auth() must fail closed — with no secret configured, no
+    token (not even an empty one) authenticates."""
+
+    def setUp(self):
+        self._orig_secret = receiver_module.SECRET_TOKEN
+        self._orig_node = receiver_module.NODE_TOKEN
+
+    def tearDown(self):
+        receiver_module.SECRET_TOKEN = self._orig_secret
+        receiver_module.NODE_TOKEN = self._orig_node
+
+    def _auth_with_token(self, token):
+        import types
+        fake_self = types.SimpleNamespace(headers={"X-EcoHost-Token": token} if token else {})
+        return receiver_module.ReceiverHandler._auth(fake_self)
+
+    def test_auth_rejects_everything_when_no_secret_configured(self):
+        receiver_module.SECRET_TOKEN = ""
+        receiver_module.NODE_TOKEN = ""
+        self.assertFalse(self._auth_with_token("anything"))
+        self.assertFalse(self._auth_with_token(""))
+
+    def test_auth_accepts_configured_secret(self):
+        receiver_module.SECRET_TOKEN = "test-secret-123"
+        receiver_module.NODE_TOKEN = ""
+        self.assertTrue(self._auth_with_token("test-secret-123"))
+        self.assertFalse(self._auth_with_token("wrong"))
+
+    def test_auth_accepts_node_token(self):
+        receiver_module.SECRET_TOKEN = "test-secret-123"
+        receiver_module.NODE_TOKEN = "node-token-abc"
+        self.assertTrue(self._auth_with_token("node-token-abc"))
+        self.assertFalse(self._auth_with_token("wrong"))
 
 
 if __name__ == "__main__":

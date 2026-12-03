@@ -190,7 +190,7 @@ class Node extends Model
         return $this->hasMany(FailoverEventLog::class, 'to_node_id');
     }
 
-    public function isHeartbeatFresh(int $timeoutSeconds = null): bool
+    public function isHeartbeatFresh(?int $timeoutSeconds = null): bool
     {
         if (!$this->last_heartbeat_at) {
             return false;
