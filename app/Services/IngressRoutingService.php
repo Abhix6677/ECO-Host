@@ -268,7 +268,7 @@ class IngressRoutingService
         $body = in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true) ? $request->getContent() : null;
 
         try {
-            $client = Http::timeout($timeout)->withoutVerifying()->withHeaders($forwardHeaders);
+            $client = Node::secureHttp()->timeout($timeout)->withHeaders($forwardHeaders);
             if ($body !== null && $body !== '') {
                 $contentType = $request->header('Content-Type', 'application/json');
                 $client = $client->withBody($body, $contentType);
@@ -357,7 +357,7 @@ class IngressRoutingService
         $body = in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true) ? $request->getContent() : null;
 
         try {
-            $client = Http::timeout(10)->withoutVerifying();
+            $client = Node::secureHttp()->timeout(10);
             if ($body !== null && $body !== '') {
                 $client = $client->withBody($body, $request->header('Content-Type', 'application/json'));
             }

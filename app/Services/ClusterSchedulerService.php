@@ -404,7 +404,7 @@ class ClusterSchedulerService
 
         $baseUrl = rtrim($node->base_url, '/');
         $endpoint = $baseUrl . '/api/jobs/execute-task';
-        $token = $node->auth_token ?: config('ecohost.cluster_token', 'REDACTED-CLUSTER-SECRET');
+        $token = $node->clusterToken();
 
         $payload = [
             'task_uuid' => $task->task_uuid,
@@ -417,8 +417,7 @@ class ClusterSchedulerService
 
         $t0 = microtime(true);
         try {
-            $response = Http::timeout(130)
-                ->withoutVerifying()
+            $response = Node::secureHttp()->timeout(130)
                 ->withHeaders([
                     'Authorization' => 'Bearer ' . $token,
                     'X-EcoHost-Token' => $token,

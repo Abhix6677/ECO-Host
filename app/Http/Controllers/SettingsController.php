@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Node;
 use App\Services\CoCalcReceiverService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,17 +21,18 @@ class SettingsController extends Controller
     public function index()
     {
         $user = Auth::user();
-        
+
         $activeNode = \App\Models\Node::where('status', 'active')->first();
         $nodeHealth = $this->cocalcService->healthCheck($activeNode);
 
+        // Never display any part of the cluster secret, not even masked.
         $nodeInfo = [
             'url'           => $activeNode ? $activeNode->base_url : 'None',
             'online'        => $nodeHealth['online'],
-            'storage_limit' => '150 MB per ZIP',
-            'max_files'     => '2,000 files per archive',
+            'storage_limit' => '500 MB extracted per ZIP',
+            'max_files'     => '10,000 files per archive',
             'environment'   => 'EcoHost 24/7 Cloud Engine',
-            'token_masked'  => 'ecohost_***_' . substr(config('services.cocalc.secret_key', '2026'), -4),
+            'token_masked'  => config('ecohost.cluster_token') ? 'Configured' : 'Not configured — set COCALC_SECRET_KEY',
         ];
 
         return view('settings.index', compact('user', 'nodeInfo'));
@@ -73,7 +75,12 @@ class SettingsController extends Controller
     }
 
     /**
-     * Update EcoHost Cloud Node Receiver URL in .env
+     * Update the EcoHost Cloud Node Receiver URL (admin only — see routes).
+     *
+     * SECURITY: this used to rewrite the live .env file, which let any
+     * authenticated user redirect the whole cluster. It now only updates
+     * the active node's base_url in the database. The .env file is never
+     * written by the application.
      */
     public function updateNodeUrl(Request $request)
     {
@@ -83,30 +90,33 @@ class SettingsController extends Controller
 
         $url = rtrim($validated['receiver_url'], '/');
 
-        $envPath = base_path('.env');
-        if (file_exists($envPath)) {
-            $envContent = file_get_contents($envPath);
-            if (preg_match('/^COCALC_RECEIVER_URL=.*$/m', $envContent)) {
-                $envContent = preg_replace('/^COCALC_RECEIVER_URL=.*$/m', 'COCALC_RECEIVER_URL=' . $url, $envContent);
-            } else {
-                $envContent .= "\nCOCALC_RECEIVER_URL=" . $url . "\n";
-            }
-            file_put_contents($envPath, $envContent);
+        $node = Node::where('status', 'active')->first()
+            ?? Node::whereIn('status', ['available', 'backup'])->first();
+
+        if (!$node) {
+            return back()->with('error', 'No node found to update. Add a node first from /admin/nodes.');
         }
+
+        $node->update(['base_url' => $url]);
 
         return back()->with('success', 'EcoHost Cloud Engine Node URL updated successfully to: ' . $url);
     }
 
     /**
-     * Auto-registration endpoint called by CoCalc deploy_receiver.py
-     * when it boots up with a new Cloudflare URL.
+     * Node auto-registration endpoint, called by a receiver agent when it
+     * boots with a new public URL.
+     *
+     * SECURITY: authenticates with the configured cluster secret (fail
+     * closed when unset) and updates ONLY the matching node's base_url in
+     * the database. It never writes .env. The caller identifies its node
+     * with node_token (preferred), node_id or node_slug.
      */
     public function registerNode(Request $request)
     {
         $secret = $request->input('secret');
-        $expectedSecret = config('services.cocalc.secret_key', 'REDACTED-CLUSTER-SECRET');
+        $expectedSecret = config('ecohost.cluster_token');
 
-        if (!$secret || !hash_equals((string) $expectedSecret, (string) $secret)) {
+        if (!$expectedSecret || !$secret || !hash_equals((string) $expectedSecret, (string) $secret)) {
             return response()->json(['status' => 'error', 'message' => 'Invalid secret key'], 401);
         }
 
@@ -115,20 +125,25 @@ class SettingsController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Invalid URL provided'], 422);
         }
 
-        $envPath = base_path('.env');
-        if (file_exists($envPath)) {
-            $envContent = file_get_contents($envPath);
-            if (preg_match('/^COCALC_RECEIVER_URL=.*$/m', $envContent)) {
-                $envContent = preg_replace('/^COCALC_RECEIVER_URL=.*$/m', 'COCALC_RECEIVER_URL=' . $url, $envContent);
-            } else {
-                $envContent .= "\nCOCALC_RECEIVER_URL=" . $url . "\n";
-            }
-            file_put_contents($envPath, $envContent);
+        $node = null;
+        if ($request->filled('node_token')) {
+            $node = Node::where('auth_token', $request->input('node_token'))->first();
+        } elseif ($request->filled('node_id')) {
+            $node = Node::find($request->input('node_id'));
+        } elseif ($request->filled('node_slug')) {
+            $node = Node::where('slug', $request->input('node_slug'))->first();
         }
+
+        if (!$node) {
+            return response()->json(['status' => 'error', 'message' => 'Node not found. Provide node_token, node_id or node_slug of a registered node.'], 404);
+        }
+
+        $node->update(['base_url' => $url]);
 
         return response()->json([
             'status'  => 'success',
             'message' => 'EcoHost Node URL registered successfully',
+            'node_id' => $node->id,
             'url'     => $url
         ]);
     }

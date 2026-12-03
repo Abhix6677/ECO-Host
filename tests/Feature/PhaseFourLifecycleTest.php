@@ -21,7 +21,7 @@ class PhaseFourLifecycleTest extends TestCase
 
         config([
             'services.cocalc.receiver_url' => 'http://localhost:9000',
-            'services.cocalc.secret_key'   => 'REDACTED-CLUSTER-SECRET',
+            'ecohost.cluster_token' => 'test-cluster-secret',
         ]);
 
         // Fake all CoCalc deploy calls — individual tests that test CoCalc-specific

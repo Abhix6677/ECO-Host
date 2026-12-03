@@ -42,8 +42,7 @@ class GitHubImportService
             $zipUrl = "https://github.com/{$owner}/{$repo}/archive/refs/heads/{$tryBranch}.zip";
 
             try {
-                $response = Http::withoutVerifying()
-                    ->timeout(300)
+                $response = Http::timeout(300)
                     ->withHeaders([
                         'User-Agent' => 'EcoHost-Importer/1.0',
                         'Accept'     => 'application/vnd.github.v3+json, application/zip',

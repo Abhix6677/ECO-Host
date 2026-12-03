@@ -36,8 +36,11 @@ return [
     ],
 
     'cocalc' => [
+        // NOTE: the cluster shared secret lives ONLY in config/ecohost.php
+        // ('cluster_token', from COCALC_SECRET_KEY) with no default value.
+        // Do not add a fallback secret here — authentication must fail
+        // closed when no secret is configured.
         'receiver_url'    => env('COCALC_RECEIVER_URL', 'http://localhost:9000'),
-        'secret_key'      => env('COCALC_SECRET_KEY', 'REDACTED-CLUSTER-SECRET'),
         'timeout'         => (int) env('COCALC_TIMEOUT', 300),
         'connect_timeout' => (int) env('COCALC_CONNECT_TIMEOUT', 15),
     ],

@@ -6,7 +6,7 @@
 # ==============================================================================
 
 ECOHOST_MASTER_URL="${1:-http://localhost:8000}"
-SECRET_KEY="REDACTED-CLUSTER-SECRET"
+SECRET_KEY="${COCALC_SECRET_KEY:?COCALC_SECRET_KEY must be set (generate one with: openssl rand -hex 32)}"
 SSH_KEY="$HOME/.ssh/ecohost_tunnel_key"
 KVDB_BUCKET="HSTd8BeDfsQhDnjA6ooYoX"   # Free KV store — EcoHost reads from here!
 

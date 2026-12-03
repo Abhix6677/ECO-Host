@@ -140,7 +140,7 @@ class WebsiteLogService
 
         $start = microtime(true);
         try {
-            $resp = Http::timeout(2.5)->withoutVerifying()->get($targetUrl);
+            $resp = Http::timeout(2.5)->get($targetUrl);
             $latencyMs = (int) round((microtime(true) - $start) * 1000);
 
             return [

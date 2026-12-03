@@ -24,7 +24,7 @@ class PhaseThreeDeploymentTest extends TestCase
         // Override CoCalc receiver URL so Http::fake() matches
         config([
             'services.cocalc.receiver_url' => 'http://localhost:9000',
-            'services.cocalc.secret_key'   => 'REDACTED-CLUSTER-SECRET',
+            'ecohost.cluster_token' => 'test-cluster-secret',
         ]);
 
         // All tests in this class fake a successful CoCalc response so

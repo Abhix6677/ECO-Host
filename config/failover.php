@@ -17,7 +17,7 @@ return [
     'heartbeat_interval' => (int) env('HEARTBEAT_INTERVAL', 5),
 
     // Node is considered offline if no heartbeat within this timeout (seconds)
-    'heartbeat_timeout' => (int) env('HEARTBEAT_TIMEOUT', 15),
+    'heartbeat_timeout' => (int) env('FAILOVER_HEARTBEAT_TIMEOUT', 30),
 
     // Probe timeout for direct HTTP checks to /api/health
     'http_probe_timeout' => (int) env('FAILOVER_PROBE_TIMEOUT', 6),
@@ -32,5 +32,5 @@ return [
     'replicate_on_deploy' => env('FAILOVER_REPLICATE_ON_DEPLOY', true),
 
     // Ingress proxy timeout when forwarding traffic to active node
-    'ingress_proxy_timeout' => (int) env('INGRESS_PROXY_TIMEOUT', 5),
+    'ingress_proxy_timeout' => (int) env('INGRESS_PROXY_TIMEOUT', 15),
 ];

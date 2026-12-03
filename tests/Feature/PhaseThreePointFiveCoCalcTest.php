@@ -25,7 +25,7 @@ class PhaseThreePointFiveCoCalcTest extends TestCase
         // Pin receiver URL so Http::fake() pattern always matches
         config([
             'services.cocalc.receiver_url' => self::RECEIVER_URL,
-            'services.cocalc.secret_key'   => 'REDACTED-CLUSTER-SECRET',
+            'ecohost.cluster_token' => 'test-cluster-secret',
         ]);
     }
 

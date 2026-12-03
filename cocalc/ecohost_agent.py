@@ -64,7 +64,7 @@ def get_os_type() -> str:
 # ---------------------------------------------------------------------------
 
 DEFAULT_PORT   = 9000
-DEFAULT_SECRET = "REDACTED-CLUSTER-SECRET"
+DEFAULT_SECRET = ""  # No default: a cluster secret is required (see main()).
 AGENT_VERSION  = "3.0.0-hybrid-distributed"
 
 if IS_WINDOWS:
@@ -78,7 +78,7 @@ TASKS_DIR      = BASE_DIR / "tasks"
 SHARED_DIR     = BASE_DIR / "shared"
 
 CLOUDFLARE_URL: str = ""
-SECRET_TOKEN:   str = DEFAULT_SECRET
+SECRET_TOKEN:   str = ""
 ECOHOST_URL:    str = ""
 NODE_TOKEN:     str = ""
 
@@ -579,7 +579,14 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
             or self.headers.get("X-Node-Token", "")
             or self.headers.get("Authorization", "").replace("Bearer ", "").strip()
         )
-        return tok == SECRET_TOKEN or tok == NODE_TOKEN or (not SECRET_TOKEN)
+        # Fail closed: with no secret configured, nothing authenticates.
+        if not tok:
+            return False
+        if SECRET_TOKEN and tok == SECRET_TOKEN:
+            return True
+        if NODE_TOKEN and tok == NODE_TOKEN:
+            return True
+        return False
 
     def log_message(self, fmt, *args):
         log.info("%s - %s", self.address_string(), fmt % args)
@@ -1667,14 +1674,16 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description="EcoHost Hybrid Distributed Node Agent")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="Port to listen on (default: 9000)")
-    parser.add_argument("--secret", type=str, default=DEFAULT_SECRET, help="Secret token for authentication")
+    parser.add_argument("--secret", type=str, default="", help="Secret token for authentication (or set COCALC_SECRET_KEY env var)")
     parser.add_argument("--cloudflare-url", type=str, default="", help="Cloudflare trycloudflare.com URL")
     parser.add_argument("--ecohost-url", type=str, default="", help="EcoHost Master URL for heartbeat/auto-registration")
     parser.add_argument("--node-token", type=str, default="", help="EcoHost node authentication token")
     parser.add_argument("--storage-dir", type=str, default="", help="Custom storage root directory")
     args = parser.parse_args()
 
-    SECRET_TOKEN   = args.secret
+    SECRET_TOKEN   = args.secret or os.environ.get("COCALC_SECRET_KEY", "")
+    if not SECRET_TOKEN:
+        parser.error("a cluster secret is required: pass --secret or set COCALC_SECRET_KEY (generate one with: openssl rand -hex 32)")
     CLOUDFLARE_URL = args.cloudflare_url.rstrip("/") if args.cloudflare_url else ""
     ECOHOST_URL    = args.ecohost_url.rstrip("/") if args.ecohost_url else ""
     NODE_TOKEN     = args.node_token or os.environ.get("ECOHOST_NODE_TOKEN", SECRET_TOKEN)
@@ -1701,7 +1710,7 @@ def main() -> None:
     log.info(" Dynamic Ports  : %d - %d", ProcessSupervisor.PORT_RANGE_START, ProcessSupervisor.PORT_RANGE_END)
     log.info(" Base Dir       : %s", BASE_DIR)
     log.info(" Runtimes       : %s", ", ".join(HardwareTelemetry.detect_runtimes()))
-    log.info(" Secret         : %s***", SECRET_TOKEN[:4])
+    log.info(" Secret         : %s", "configured" if SECRET_TOKEN else "MISSING")
     log.info(" Cloudflare URL : %s", CLOUDFLARE_URL or "(none)")
     if ECOHOST_URL:
         log.info(" EcoHost Master : %s", ECOHOST_URL)

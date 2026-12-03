@@ -357,13 +357,13 @@ class TerminalController extends Controller
             ]);
         }
 
-        $token = $node->auth_token ?: config('ecohost.cluster_token', 'REDACTED-CLUSTER-SECRET');
+        $token = $node->clusterToken();
         $endpoint = rtrim($node->base_url, '/') . '/api/terminal/execute';
 
         try {
             $t0 = microtime(true);
-            $response = Http::timeout(65)
-                ->withoutVerifying()
+            $response = Node::secureHttp()->timeout(65)
+                
                 ->withHeaders([
                     'Authorization' => 'Bearer ' . $token,
                     'X-EcoHost-Token' => $token,
@@ -712,7 +712,7 @@ class TerminalController extends Controller
             return response()->json(['error' => 'No active online node available in the cluster'], 400);
         }
 
-        $token = $node->auth_token ?: config('ecohost.cluster_token', 'REDACTED-CLUSTER-SECRET');
+        $token = $node->clusterToken();
         $endpoint = rtrim($node->base_url, '/') . '/api/terminal/stream';
 
         return new StreamedResponse(function () use ($endpoint, $token, $command, $workingDir, $node) {
@@ -722,8 +722,8 @@ class TerminalController extends Controller
             }
 
             try {
-                $response = Http::timeout(120)
-                    ->withoutVerifying()
+                $response = Node::secureHttp()->timeout(120)
+                    
                     ->withHeaders([
                         'X-EcoHost-Token' => $token,
                         'X-Node-Token' => $token,
@@ -777,11 +777,11 @@ class TerminalController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Path traversal forbidden.'], 403);
         }
 
-        $token = $node->auth_token ?: config('ecohost.cluster_token', 'REDACTED-CLUSTER-SECRET');
+        $token = $node->clusterToken();
         $endpoint = rtrim($node->base_url, '/') . '/api/files/list?path=' . urlencode($path);
 
         try {
-            $res = Http::timeout(10)->withoutVerifying()->withHeaders([
+            $res = Node::secureHttp()->timeout(10)->withHeaders([
                 'X-EcoHost-Token' => $token,
                 'X-Node-Token' => $token,
             ])->get($endpoint);
@@ -820,13 +820,13 @@ class TerminalController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Path traversal forbidden.'], 403);
         }
 
-        $token = $node->auth_token ?: config('ecohost.cluster_token', 'REDACTED-CLUSTER-SECRET');
+        $token = $node->clusterToken();
         $endpoint = rtrim($node->base_url, '/') . '/api/files/upload';
         $destPath = trim($destDir, '/') ? trim($destDir, '/') . '/' . $filename : $filename;
 
         try {
             // Stream with X-File-Path header matching deploy_receiver.py protocol
-            $res = Http::timeout(120)->withoutVerifying()->withHeaders([
+            $res = Node::secureHttp()->timeout(120)->withHeaders([
                 'X-EcoHost-Token' => $token,
                 'X-Node-Token' => $token,
                 'X-File-Path' => $destPath,
@@ -861,11 +861,11 @@ class TerminalController extends Controller
             return response()->json(['error' => 'No active online node available in the cluster.'], 400);
         }
 
-        $token = $node->auth_token ?: config('ecohost.cluster_token', 'REDACTED-CLUSTER-SECRET');
+        $token = $node->clusterToken();
         $endpoint = rtrim($node->base_url, '/') . '/api/files/download?path=' . urlencode($path);
 
         try {
-            $res = Http::timeout(60)->withoutVerifying()->withHeaders([
+            $res = Node::secureHttp()->timeout(60)->withHeaders([
                 'X-EcoHost-Token' => $token,
                 'X-Node-Token' => $token,
             ])->get($endpoint);
@@ -935,8 +935,8 @@ class TerminalController extends Controller
         foreach ($job->tasks()->where('status', JobTask::STATUS_RUNNING)->get() as $task) {
             if ($task->node) {
                 try {
-                    $token = $task->node->auth_token ?: config('ecohost.cluster_token', 'REDACTED-CLUSTER-SECRET');
-                    Http::timeout(5)->withoutVerifying()->withHeaders([
+                    $token = $task->node->clusterToken();
+                    Node::secureHttp()->timeout(5)->withHeaders([
                         'X-EcoHost-Token' => $token,
                         'X-Node-Token' => $token,
                     ])->post(rtrim($task->node->base_url, '/') . '/api/jobs/cancel', [
@@ -1631,9 +1631,9 @@ class TerminalController extends Controller
 
             // Attempt direct node execution if agent is reachable
             try {
-                $token = $node->auth_token ?: config('ecohost.cluster_token', 'REDACTED-CLUSTER-SECRET');
+                $token = $node->clusterToken();
                 $endpoint = rtrim($node->base_url, '/') . '/api/terminal/execute';
-                $resp = Http::timeout(5)->withoutVerifying()->withHeaders([
+                $resp = Node::secureHttp()->timeout(5)->withHeaders([
                     'Authorization' => 'Bearer ' . $token,
                     'X-EcoHost-Token' => $token,
                     'X-Node-Token' => $token,
@@ -1792,9 +1792,9 @@ class TerminalController extends Controller
         // Attempt direct node execution if node is online
         if ($node && $node->isOnline()) {
             try {
-                $token = $node->auth_token ?: config('ecohost.cluster_token', 'REDACTED-CLUSTER-SECRET');
+                $token = $node->clusterToken();
                 $endpoint = rtrim($node->base_url, '/') . '/api/terminal/execute';
-                $resp = Http::timeout(10)->withoutVerifying()->withHeaders([
+                $resp = Node::secureHttp()->timeout(10)->withHeaders([
                     'Authorization'   => 'Bearer ' . $token,
                     'X-EcoHost-Token' => $token,
                     'X-Node-Token'    => $token,

@@ -7,7 +7,7 @@
 set -e
 
 PORT=9000
-SECRET="REDACTED-CLUSTER-SECRET"
+SECRET="${COCALC_SECRET_KEY:?COCALC_SECRET_KEY must be set (generate one with: openssl rand -hex 32)}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || echo "$HOME")"
 
 echo "========================================================"

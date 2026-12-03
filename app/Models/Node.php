@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 use Carbon\Carbon;
 
@@ -195,8 +196,39 @@ class Node extends Model
             return false;
         }
 
-        $timeout = $timeoutSeconds ?? (int) config('failover.heartbeat_timeout', 15);
+        $timeout = $timeoutSeconds ?? (int) config('failover.heartbeat_timeout', 30);
         return $this->last_heartbeat_at->diffInSeconds(now()) <= $timeout;
+    }
+
+    /**
+     * Resolve the token used to authenticate the master against this node.
+     * Prefers the node's own auth token, falls back to the configured
+     * cluster secret. Fails closed: throws when neither is configured.
+     */
+    public function clusterToken(): string
+    {
+        $token = $this->auth_token ?: config('ecohost.cluster_token');
+
+        if (empty($token)) {
+            throw new \RuntimeException(
+                'No cluster secret configured (set COCALC_SECRET_KEY) and node "' . $this->name . '" has no auth token.'
+            );
+        }
+
+        return (string) $token;
+    }
+
+    /**
+     * HTTP client for node traffic. TLS verification is always on.
+     * When ECOHOST_NODE_CA_BUNDLE is set, that PEM bundle is used to
+     * verify self-signed node certificates; otherwise the system CA
+     * bundle is used. Verification is never disabled.
+     */
+    public static function secureHttp(): PendingRequest
+    {
+        $caBundle = config('ecohost.node_ca_bundle');
+
+        return Http::withOptions(['verify' => $caBundle ? $caBundle : true]);
     }
 
     public function isHealthy(): bool
@@ -215,9 +247,9 @@ class Node extends Model
                 'Accept' => 'application/json',
             ];
 
-            $response = Http::timeout($timeout)->withoutVerifying()->withHeaders($headers)->get($baseUrl . '/api/health');
+            $response = self::secureHttp()->timeout($timeout)->withHeaders($headers)->get($baseUrl . '/api/health');
             if (!$response->successful()) {
-                $response = Http::timeout($timeout)->withoutVerifying()->withHeaders($headers)->get($baseUrl . '/health');
+                $response = self::secureHttp()->timeout($timeout)->withHeaders($headers)->get($baseUrl . '/health');
             }
             return $response->successful();
         } catch (\Throwable $e) {

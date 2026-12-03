@@ -3,10 +3,12 @@ Description=EcoHost CoCalc Ubuntu Webhook Receiver Daemon
 After=network.target
 
 [Service]
+# COCALC_SECRET_KEY must be defined in /etc/ecohost/receiver.env
+EnvironmentFile=-/etc/ecohost/receiver.env
 Type=simple
 User=ubuntu
 WorkingDirectory=/home/user
-ExecStart=/usr/bin/python3 /home/user/deploy_receiver.py --port 9000 --secret REDACTED-CLUSTER-SECRET
+ExecStart=/usr/bin/python3 /home/user/deploy_receiver.py --port 9000
 Restart=always
 RestartSec=5
 StandardOutput=append:/home/user/ecohost_receiver.log

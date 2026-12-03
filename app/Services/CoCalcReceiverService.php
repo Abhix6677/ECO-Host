@@ -22,8 +22,20 @@ class CoCalcReceiverService
 
     public function __construct()
     {
-        $this->receiverUrl = rtrim(config('services.cocalc.receiver_url', 'http://localhost:9000'), '/');
-        $this->secretToken = config('services.cocalc.secret_key', 'REDACTED-CLUSTER-SECRET');
+        // The cluster secret has no default anywhere: when COCALC_SECRET_KEY
+        // is unset, node calls fail closed at the receiver (401) instead of
+        // trusting a well-known fallback. See Node::clusterToken().
+        $this->receiverUrl = rtrim(config('services.cocalc.receiver_url', config('ecohost.receiver_url', 'http://localhost:9000')), '/');
+        $this->secretToken = (string) config('ecohost.cluster_token', '');
+    }
+
+    /**
+     * The configured cluster secret, or null when none is configured.
+     * Callers that must authenticate fail closed when this is null.
+     */
+    public function clusterSecret(): ?string
+    {
+        return $this->secretToken !== '' ? $this->secretToken : null;
     }
 
     /**
@@ -57,9 +69,9 @@ class CoCalcReceiverService
             ];
 
             // Support both /health and /api/health endpoints (fallback to /api/health only if 404)
-            $response = Http::timeout(8)->withoutVerifying()->withHeaders($headers)->get("{$cleanUrl}/health");
+            $response = Node::secureHttp()->timeout(8)->withHeaders($headers)->get("{$cleanUrl}/health");
             if ($response->status() === 404) {
-                $response = Http::timeout(8)->withoutVerifying()->withHeaders($headers)->get("{$cleanUrl}/api/health");
+                $response = Node::secureHttp()->timeout(8)->withHeaders($headers)->get("{$cleanUrl}/api/health");
             }
 
             return $response->successful()
@@ -193,7 +205,7 @@ class CoCalcReceiverService
             $httpTimeout = (int) config('services.cocalc.timeout', 300);
             $connectTimeout = (int) config('services.cocalc.connect_timeout', 15);
 
-            $response = Http::withHeaders([
+            $response = Node::secureHttp()->withHeaders([
                     'X-EcoHost-Token'            => $this->secretToken,
                     'X-Site-Uuid'                => (string) $website->uuid,
                     'X-Site-Slug'                => (string) $website->slug,
@@ -212,7 +224,7 @@ class CoCalcReceiverService
                 ])
                 ->connectTimeout($connectTimeout)
                 ->timeout($httpTimeout)
-                ->withoutVerifying()
+                
                 ->attach('zip_file', fopen($tempZip, 'r'), 'site.zip')
                 ->post("{$node->base_url}/api/deploy", $deployData);
 
@@ -222,7 +234,7 @@ class CoCalcReceiverService
                 if ($response->status() === 400 || $response->status() === 415 || str_contains($errBody, 'email.policy') || str_contains($errBody, 'multipart') || str_contains($errBody, 'Multipart')) {
                     Log::warning("Node {$node->id} rejected multipart deployment with HTTP {$response->status()}. Retrying with raw application/zip fallback.");
                     @set_time_limit(0);
-                    $response = Http::withHeaders([
+                    $response = Node::secureHttp()->withHeaders([
                             'X-EcoHost-Token'            => $this->secretToken,
                             'Content-Type'               => 'application/zip',
                             'X-Site-Slug'                => (string) $website->slug,
@@ -242,7 +254,7 @@ class CoCalcReceiverService
                         ])
                         ->connectTimeout($connectTimeout)
                         ->timeout($httpTimeout)
-                        ->withoutVerifying()
+                        
                         ->withBody(fopen($tempZip, 'r'), 'application/zip')
                         ->post("{$node->base_url}/api/deploy");
                 }
@@ -333,9 +345,9 @@ class CoCalcReceiverService
 
         try {
             // Tight 7-second timeout prevents slow nodes from causing Nginx 504 Gateway Timeouts
-            $response = Http::withHeaders($headers)
+            $response = Node::secureHttp()->withHeaders($headers)
                 ->timeout(7)
-                ->withoutVerifying()
+                
                 ->delete($url);
 
             if ($response->successful()) {
@@ -512,7 +524,7 @@ class CoCalcReceiverService
             $logs = [];
 
             foreach ($identifiers as $identifier) {
-                $response = Http::withHeaders([
+                $response = Node::secureHttp()->withHeaders([
                         'X-EcoHost-Token'            => $token,
                         'X-Node-Token'               => $token,
                         'Accept'                     => 'application/json',
@@ -520,7 +532,7 @@ class CoCalcReceiverService
                         'User-Agent'                 => 'EcoHost-Master/1.0',
                     ])
                     ->timeout(8)
-                    ->withoutVerifying()
+                    
                     ->get(rtrim($targetUrl, '/') . "/api/site/{$identifier}/logs");
 
                 if ($response->successful()) {

@@ -100,7 +100,7 @@ class AiAssistantService
                 ];
 
                 $response = Http::timeout($timeout)
-                    ->withoutVerifying()
+                    
                     ->withHeaders($headers)
                     ->post($endpoint, $payload);
 
@@ -657,14 +657,13 @@ class AiAssistantService
         }
 
         $cwd = $workingDir ?: ($session->working_directory ?: '~');
-        $token = $node->auth_token ?: config('ecohost.cluster_token', 'REDACTED-CLUSTER-SECRET');
+        $token = $node->clusterToken();
         $endpoint = rtrim($node->base_url, '/') . '/api/terminal/execute';
 
         $startTime = microtime(true);
 
         try {
-            $response = Http::timeout(65)
-                ->withoutVerifying()
+            $response = Node::secureHttp()->timeout(65)
                 ->withHeaders([
                     'Authorization' => 'Bearer ' . $token,
                     'X-EcoHost-Token' => $token,

@@ -23,7 +23,7 @@ class DistributedWebsiteDeletionTest extends TestCase
 
         config([
             'services.cocalc.receiver_url' => 'http://127.0.0.1:9000',
-            'services.cocalc.secret_key'   => 'test_secret_token_2026',
+            'ecohost.cluster_token' => 'test-cluster-secret',
         ]);
     }
 

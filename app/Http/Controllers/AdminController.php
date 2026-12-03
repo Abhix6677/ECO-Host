@@ -74,9 +74,9 @@ class AdminController extends Controller
                     'Accept' => 'application/json',
                 ];
 
-                $resp = Http::timeout($timeout)->withoutVerifying()->withHeaders($headers)->get($url . '/api/health');
+                $resp = Node::secureHttp()->timeout($timeout)->withHeaders($headers)->get($url . '/api/health');
                 if (!$resp->successful()) {
-                    $resp = Http::timeout($timeout)->withoutVerifying()->withHeaders($headers)->get($url . '/health');
+                    $resp = Node::secureHttp()->timeout($timeout)->withHeaders($headers)->get($url . '/health');
                 }
 
                 if ($resp->successful()) {
@@ -534,7 +534,7 @@ class AdminController extends Controller
             }
 
             $response = Http::timeout($timeout)
-                ->withoutVerifying()
+                
                 ->withHeaders($headers)
                 ->post($endpoint, [
                     'model' => $model,

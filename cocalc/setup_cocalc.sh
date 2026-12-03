@@ -9,7 +9,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RECEIVER_SCRIPT="$SCRIPT_DIR/deploy_receiver.py"
 LOG_FILE="$HOME/ecohost_receiver.log"
 PORT=9000
-SECRET="REDACTED-CLUSTER-SECRET"
+SECRET="${COCALC_SECRET_KEY:?COCALC_SECRET_KEY must be set (generate one with: openssl rand -hex 32)}"
 
 echo "=================================================="
 echo " 🚀 Setting up EcoHost CoCalc Receiver Auto-Start"

@@ -163,7 +163,7 @@ PROMPT;
         }
 
         $response = Http::timeout($setting->timeout ?? 30)
-            ->withoutVerifying()
+            
             ->withHeaders($headers)
             ->post($endpoint, $payload);
 
@@ -502,7 +502,7 @@ PROMPT;
         }
 
         $response = Http::timeout($setting->timeout ?? 25)
-            ->withoutVerifying()
+            
             ->withHeaders($headers)
             ->post($endpoint, $payload);
 
