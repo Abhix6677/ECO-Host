@@ -1,0 +1,16 @@
+feature,area,priority,original,clone,notes
+Web-based application dashboard,dashboard,must,yes,yes,Overview of nodes websites and deployments
+ZIP archive file upload & extraction,deployment,must,yes,yes,Static and dynamic website archive upload
+Custom domain and subdomain assignment,networking,must,yes,yes,Routing requests to appropriate site directories
+Real-time deployment status & logs,deployment,must,yes,yes,Live tracking of build and extraction phases
+Automated node health probing,infrastructure,must,yes,yes,Background healthcheck of attached servers
+User authentication & API tokens,auth,must,yes,yes,Secure access control and node agent authentication
+Database migration & environment config,configuration,must,yes,yes,Standard Laravel and SQL database management
+Integrated xterm.js Web Terminal with ANSI & SSE,terminal,must,no,yes,Fix #1: Browser-based terminal with real-time SSE streaming across nodes
+Multi-node scheduler with automated failover,scheduler,must,no,yes,Fix #2: Intelligent placement scoring and automatic task re-queuing on node failure
+Zero-dependency cross-platform Python agent,agent,must,no,yes,Fix #3: Standalone agent for Linux Windows macOS and Android Termux
+Cloudflare Tunnel integration with zero port-forwarding,networking,should,no,yes,Fix #4: Instant public HTTPS URLs without exposing router ports
+Discrete partitioned memory telemetry & OOM guard,monitoring,should,no,yes,Fix #5: Prevents cluster allocation overcommit by showing largest single node limits
+100% Free self-hosted cluster tier without terminal paywalls,pricing,must,no,yes,Fix #6: No artificial paywall on multi-node or terminal features
+Cluster-wide broadcast execution,terminal,could,no,yes,Broadcast commands to all connected nodes simultaneously (broadcast: <cmd>)
+Termux mobile edge node compute participation,edge,could,no,yes,Enables smartphones and edge devices to execute compute workloads

@@ -1,0 +1,27 @@
+[Unit]
+Description=EcoHost Application Worker & Deployment Receiver Daemon
+After=network.target network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ecohost
+Group=ecohost
+WorkingDirectory=/opt/ecohost
+ExecStart=/usr/bin/python3 /opt/ecohost/cocalc/deploy_receiver.py --port 8000 --storage-dir /var/ecohost/storage/sites
+Restart=always
+RestartSec=5s
+
+# Security and Sandbox Constraints
+ProtectSystem=full
+ProtectHome=read-only
+PrivateTmp=true
+NoNewPrivileges=true
+LimitNOFILE=65535
+
+# Environment Configuration
+Environment="PYTHONUNBUFFERED=1"
+Environment="ECOHOST_STORAGE_PATH=/var/ecohost/storage/sites"
+
+[Install]
+WantedBy=multi-user.target

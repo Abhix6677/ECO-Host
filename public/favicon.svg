@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="ecoBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="boltGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF194"/>
+      <stop offset="20%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Circular Badge -->
+  <circle cx="32" cy="32" r="32" fill="url(#ecoBg)"/>
+
+  <!-- Solid White Cloud -->
+  <path d="M 18.5 38 h 24.5 a 7.5 7.5 0 0 0 1.5 -14.8 a 11 11 0 0 0 -21 -2.7 a 8.5 8.5 0 0 0 -5 17.5 z" fill="#FFFFFF"/>
+
+  <!-- Blue Gap around Lightning -->
+  <path d="M 33 27.5 L 28 35.5 H 35 L 26.5 49" fill="none" stroke="url(#ecoBg)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Golden Lightning Bolt -->
+  <path d="M 33 27.5 L 28 35.5 H 35 L 26.5 49" fill="none" stroke="url(#boltGrad)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

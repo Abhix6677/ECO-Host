@@ -1,0 +1,27 @@
+[Unit]
+Description=EcoHost Compute Node Agent Daemon
+After=network.target network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ecohost
+Group=ecohost
+WorkingDirectory=/opt/ecohost
+ExecStart=/usr/bin/python3 /opt/ecohost/cocalc/ecohost_agent.py --port 5000
+Restart=always
+RestartSec=5s
+
+# Security and Sandbox Constraints
+ProtectSystem=full
+ProtectHome=read-only
+PrivateTmp=true
+NoNewPrivileges=true
+LimitNOFILE=65535
+
+# Environment Configuration
+Environment="PYTHONUNBUFFERED=1"
+Environment="ECOHOST_NODE_ROLE=worker"
+
+[Install]
+WantedBy=multi-user.target

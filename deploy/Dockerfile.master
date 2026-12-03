@@ -1,0 +1,47 @@
+# Multi-stage build for EcoHost Master (PHP 8.3 + Node 20)
+FROM node:20-alpine AS frontend
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --quiet
+COPY . .
+RUN npm run build
+
+FROM php:8.3-alpine AS runtime
+WORKDIR /var/www
+
+# Install system dependencies and PHP extensions
+RUN apk add --no-cache \
+    curl \
+    git \
+    unzip \
+    libzip-dev \
+    sqlite-dev \
+    libpng-dev \
+    libjpeg-turbo-dev \
+    freetype-dev \
+    linux-headers \
+    $PHPIZE_DEPS \
+    && docker-php-ext-install pdo_sqlite zip pcntl bcmath \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
+    && apk del $PHPIZE_DEPS
+
+# Install Composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# Copy application files
+COPY . .
+COPY --from=frontend /app/public/build public/build
+
+# Install production PHP dependencies
+ENV COMPOSER_ALLOW_SUPERUSER=1
+RUN composer install --no-dev --optimize-autoloader --no-interaction
+
+# Set up storage and cache permissions
+RUN mkdir -p storage/framework/{cache,sessions,views} storage/logs storage/sites storage/backups database \
+    && touch database/database.sqlite \
+    && chown -R www-data:www-data storage bootstrap/cache database
+
+EXPOSE 8000
+
+CMD ["sh", "-c", "php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000"]

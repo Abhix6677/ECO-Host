@@ -1,0 +1,40 @@
+{
+    # Global on-demand TLS configuration
+    on_demand_tls {
+        ask http://master:8000/api/domains/validate-ssl
+        interval 2m
+        burst 10
+    }
+}
+
+# Catch-all for On-Demand TLS custom domains and subdomains
+:443 {
+    tls {
+        on_demand
+    }
+
+    # Pass client real IP and protocol headers
+    reverse_proxy master:8000 {
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}
+
+# HTTP to HTTPS redirect & health probes
+:80 {
+    # Expose health probe directly for monitoring agents
+    handle /health {
+        respond "OK" 200
+    }
+
+    # SSL validation challenge hook
+    handle /api/domains/validate-ssl {
+        reverse_proxy master:8000
+    }
+
+    # Default redirect to HTTPS
+    handle {
+        redir https://{host}{uri} permanent
+    }
+}
