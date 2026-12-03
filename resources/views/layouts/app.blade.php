@@ -145,6 +145,8 @@
         </div>
     @endauth
 
+    @include('partials.support-widget')
+
     @stack('scripts')
 </body>
 </html>

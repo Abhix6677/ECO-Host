@@ -35,9 +35,9 @@
 
     handleFile(file) {
         if (file && file.name.endsWith('.zip')) {
-            const maxBytes = 536870912; // 512 MB
+            const maxBytes = 524288000; // 500 MB (matches ZipValidationService)
             if (file.size > maxBytes) {
-                alert('File is too large! Maximum allowed ZIP size is 512 MB. Your file is ' + (file.size / 1048576).toFixed(1) + ' MB.');
+                alert('File is too large! Maximum allowed ZIP size is 500 MB. Your file is ' + (file.size / 1048576).toFixed(1) + ' MB.');
                 return;
             }
             this.fileName = file.name;
@@ -101,7 +101,7 @@
             <div class="flex items-start justify-between space-x-2.5">
                 <div class="flex items-start space-x-2.5">
                     <i data-lucide="x-circle" class="w-4 h-4 mt-0.5 shrink-0 text-rose-600"></i>
-                    <span class="text-xs sm:text-sm font-bold">{{ session('error') ?? '❌ Upload failed: The uploaded file is too large. Maximum allowed ZIP upload size is 512 MB.' }}</span>
+                    <span class="text-xs sm:text-sm font-bold">{{ session('error') ?? '❌ Upload failed: The uploaded file is too large. Maximum allowed ZIP upload size is 500 MB.' }}</span>
                 </div>
                 <button @click="show = false" class="shrink-0 text-rose-600 hover:text-rose-800">
                     <i data-lucide="x" class="w-3.5 h-3.5"></i>
@@ -403,7 +403,7 @@
                             <p class="text-[var(--eh-ink)] font-bold text-xs sm:text-sm">Drop your website.zip here</p>
                             <p class="text-[var(--eh-text-muted)] text-[11px] sm:text-xs mt-0.5">or <span class="text-[var(--eh-primary)] font-bold">click to browse</span></p>
                         </div>
-                        <p class="text-[10px] sm:text-[11px] text-slate-400 pt-1 font-medium">Supports Static, PHP, Node.js, Python, and Laravel projects • Max 512 MB per archive</p>
+                        <p class="text-[10px] sm:text-[11px] text-slate-400 pt-1 font-medium">Supports Static, PHP, Node.js, Python, and Laravel projects • Max 500 MB per archive</p>
                     </div>
 
                     <!-- File Selected State -->

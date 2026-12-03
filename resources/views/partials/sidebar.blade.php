@@ -78,7 +78,9 @@
                class="flex items-center space-x-2.5 px-3 py-2 rounded-xl transition-all duration-200 {{ request()->routeIs('admin.nodes*') ? 'bg-[var(--eh-primary)] text-white shadow-md shadow-indigo-600/20' : 'text-slate-600 hover:text-[var(--eh-primary)] hover:bg-[var(--eh-surface)]' }}">
                 <i data-lucide="server" class="w-4 h-4 shrink-0"></i>
                 <span class="flex-1">Admin Nodes</span>
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                {{-- Live health dot: green only when at least one node has a fresh heartbeat; red otherwise. --}}
+                @php $ehHealthyCount = \App\Models\Node::all()->filter(fn ($n) => in_array($n->status, [\App\Models\Node::STATUS_ACTIVE, \App\Models\Node::STATUS_AVAILABLE]) && $n->isHeartbeatFresh())->count(); @endphp
+                <span class="w-1.5 h-1.5 rounded-full {{ $ehHealthyCount > 0 ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500' }}" title="{{ $ehHealthyCount > 0 ? $ehHealthyCount.' node'.($ehHealthyCount === 1 ? '' : 's').' online' : 'No nodes online' }}"></span>
             </a>
 
             <a href="{{ route('admin.ai.settings') }}"

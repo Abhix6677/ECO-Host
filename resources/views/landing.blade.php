@@ -35,7 +35,7 @@
             --eh-star: #F59E0B;
         }
 
-        /* EricHost exact gradient text */
+        /* EcoHost gradient text */
         .eh-gradient-text {
             background: linear-gradient(92deg, var(--eh-primary) 0%, var(--eh-primary-2) 58%, var(--eh-primary-3) 100%);
             -webkit-background-clip: text;
@@ -59,7 +59,8 @@
             border-color: rgba(99, 102, 241, 0.4);
         }
 
-        /* Subtle grid background like EricHost */
+        /* Subtle grid background */
+        [x-cloak] { display: none !important; }
         .eh-grid-pattern {
             background-image: linear-gradient(rgba(79, 70, 229, 0.04) 1px, transparent 1px),
                               linear-gradient(90deg, rgba(79, 70, 229, 0.04) 1px, transparent 1px);
@@ -86,36 +87,16 @@
 </head>
 <body class="bg-[var(--eh-ground)] text-[var(--eh-text)] antialiased font-sans selection:bg-indigo-500 selection:text-white"
       x-data="{
-          currency: 'INR',
+          currency: '{{ session('currency', 'INR') }}',
           billingCycle: 'monthly',
           mobileMenuOpen: false,
           activeTab: 'shared',
-          activePingLocation: 'mumbai',
-          pingResults: {
-              mumbai: 24,
-              singapore: 48,
-              london: 112,
-              paris: 124,
-              toronto: 168
-          },
-          isPinging: false,
-          runPing() {
-              this.isPinging = true;
-              setTimeout(() => {
-                  this.pingResults.mumbai = Math.floor(Math.random() * 8) + 22;
-                  this.pingResults.singapore = Math.floor(Math.random() * 10) + 45;
-                  this.pingResults.london = Math.floor(Math.random() * 15) + 105;
-                  this.pingResults.paris = Math.floor(Math.random() * 15) + 118;
-                  this.pingResults.toronto = Math.floor(Math.random() * 20) + 160;
-                  this.isPinging = false;
-              }, 600);
-          },
           formatPrice(inrPrice) {
               if (this.currency === 'USD') {
-                  const usd = (inrPrice / 85).toFixed(2);
+                  const usd = (inrPrice / {{ config('currency.usd_inr_rate', 88) }}).toFixed(2);
                   return '$' + usd;
               }
-              return '₹' + inrPrice;
+              return '₹' + inrPrice.toLocaleString('en-IN');
           },
           faqOpen: null,
           toggleFaq(index) {
@@ -142,10 +123,15 @@
                 <a href="#pricing" class="hover:text-[var(--eh-primary)] transition">Pricing</a>
                 <a href="#network" class="hover:text-[var(--eh-primary)] transition">Network</a>
                 <a href="#faq" class="hover:text-[var(--eh-primary)] transition">FAQ</a>
+                <a href="{{ route('blog.index') }}" class="hover:text-[var(--eh-primary)] transition">Blog</a>
+                <a href="{{ route('support.contact') }}" class="hover:text-[var(--eh-primary)] transition">Support</a>
+                <a href="{{ route('status') }}" class="hover:text-[var(--eh-primary)] transition">Status</a>
             </nav>
 
             <!-- Right Controls: Currency + Auth -->
             <div class="flex items-center space-x-3 sm:space-x-4">
+
+                @include('partials.currency-selector')
 
                 @auth
                     <a href="{{ route('dashboard') }}"
@@ -165,14 +151,14 @@
                 @endauth
 
                 <!-- Mobile Menu Button -->
-                <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden p-2 text-slate-600 hover:text-[var(--eh-primary)] rounded-lg">
+                <button @click="mobileMenuOpen = !mobileMenuOpen" :aria-expanded="mobileMenuOpen.toString()" aria-label="Toggle navigation menu" class="md:hidden p-2 text-slate-700 hover:text-[var(--eh-primary)] rounded-lg border border-slate-200 bg-white shadow-sm shrink-0">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
             </div>
         </div>
 
         <!-- Clean Mobile Menu Drawer -->
-        <div x-show="mobileMenuOpen"
+        <div x-show="mobileMenuOpen" x-cloak
              x-transition:enter="transition ease-out duration-150"
              x-transition:enter-start="opacity-0 -translate-y-2"
              x-transition:enter-end="opacity-100 translate-y-0"
@@ -180,6 +166,9 @@
             <a href="#pricing" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50">Plans &amp; Pricing</a>
             <a href="#network" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50">Network Map</a>
             <a href="#faq" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50">FAQ</a>
+            <a href="{{ route('blog.index') }}" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50">Blog</a>
+            <a href="{{ route('support.contact') }}" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50">Support</a>
+            <a href="{{ route('status') }}" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50">Status</a>
 
             <div class="pt-3 flex items-center justify-end">
                 @auth
@@ -196,7 +185,7 @@
 
     <main>
 
-        <!-- SECTION 0: HERO (Directly matching EricHost's structure, badges, typography & live metrics card) -->
+        <!-- SECTION 0: HERO -->
         <section class="relative overflow-hidden bg-[var(--eh-surface)] text-[var(--eh-text)] pt-12 pb-20 md:pt-16 md:pb-28">
             <!-- Background Radial Glow & Grid Pattern -->
             <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_75%_at_50%_100%,rgb(255_255_255/0.95)_0%,transparent_62%)]"></div>
@@ -278,8 +267,8 @@
                             <!-- Live Telemetry Header -->
                             <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
                                 <div class="flex items-center space-x-3">
-                                    <div class="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[var(--eh-primary)]">
-                                        <i data-lucide="activity" class="w-5 h-5"></i>
+                                    <div class="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[var(--eh-primary)] shrink-0">
+                                        <svg class="w-5 h-5 text-[var(--eh-primary)]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
                                     </div>
                                     <div>
                                         <h3 class="text-sm font-extrabold text-[var(--eh-ink)]">System Telemetry</h3>
@@ -287,9 +276,9 @@
                                     </div>
                                 </div>
 
-                                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-bold">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                                    <span>Mumbai 24 ms · online</span>
+                                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-bold whitespace-nowrap shrink-0">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                                    <span>Mumbai node · online</span>
                                 </div>
                             </div>
 
@@ -336,34 +325,7 @@
             </div>
         </section>
 
-        <!-- SECTION 1: STATS & SOCIAL PROOF STRIP (Section 1 of EricHost) -->
-        <section class="py-12 lg:py-14 border-y border-[var(--eh-rule)] bg-[var(--eh-ground)]">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center divide-y sm:divide-y-0 sm:divide-x divide-[var(--eh-rule)]">
-                    <div class="pt-4 sm:pt-0">
-                        <p class="font-heading text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--eh-ink)] tracking-tight">10,000<span class="text-[var(--eh-primary)]">+</span></p>
-                        <p class="text-xs sm:text-sm text-[var(--eh-text-muted)] font-bold uppercase tracking-wider mt-1">Customers Served</p>
-                    </div>
-                    <div class="pt-4 sm:pt-0">
-                        <p class="font-heading text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--eh-ink)] tracking-tight">99.9<span class="text-emerald-500">%</span></p>
-                        <p class="text-xs sm:text-sm text-[var(--eh-text-muted)] font-bold uppercase tracking-wider mt-1">Uptime SLA Guaranteed</p>
-                    </div>
-                    <div class="pt-4 sm:pt-0">
-                        <p class="font-heading text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--eh-ink)] tracking-tight">25,000<span class="text-[var(--eh-primary)]">+</span></p>
-                        <p class="text-xs sm:text-sm text-[var(--eh-text-muted)] font-bold uppercase tracking-wider mt-1">Websites Hosted</p>
-                    </div>
-                    <div class="pt-4 sm:pt-0">
-                        <div class="flex items-center justify-center space-x-1">
-                            <span class="font-heading text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--eh-ink)] tracking-tight">4.9</span>
-                            <div class="flex text-[var(--eh-star)] text-lg">★★★★★</div>
-                        </div>
-                        <p class="text-xs sm:text-sm text-[var(--eh-text-muted)] font-bold uppercase tracking-wider mt-1">Customer Rating (500+ Reviews)</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- SECTION 2: EVERYTHING YOU NEED TO GET ONLINE (Product Suite Grid - Section 2 of EricHost) -->
+        <!-- SECTION 2: EVERYTHING YOU NEED TO GET ONLINE (Product Suite Grid) -->
         <section id="services" class="py-20 lg:py-28 bg-[var(--eh-surface)]">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -397,7 +359,7 @@
                                 <span class="text-xs text-[var(--eh-text-subtle)] font-medium block">from</span>
                                 <span class="font-heading text-xl font-black text-[var(--eh-ink)]" x-text="formatPrice(39) + '/mo'">₹39/mo</span>
                             </div>
-                            <a href="#pricing" class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-[var(--eh-primary)] hover:text-white text-slate-700 flex items-center justify-center transition">
+                            <a href="/hosting/shared" class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-[var(--eh-primary)] hover:text-white text-slate-700 flex items-center justify-center transition">
                                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
                             </a>
                         </div>
@@ -433,7 +395,7 @@
                             </div>
                             <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)] mb-2">Cloud VPS</h3>
                             <p class="text-sm text-[var(--eh-text-muted)] leading-relaxed mb-6">
-                                KVM virtual servers in Mumbai with dedicated CPU slices, full root access, and sub-30ms nationwide latency.
+                                KVM virtual servers in Mumbai with dedicated CPU slices, full root access, and low-latency access across India.
                             </p>
                         </div>
                         <div class="border-t border-slate-100 pt-4 flex items-center justify-between">
@@ -441,7 +403,7 @@
                                 <span class="text-xs text-[var(--eh-text-subtle)] font-medium block">from</span>
                                 <span class="font-heading text-xl font-black text-[var(--eh-ink)]" x-text="formatPrice(399) + '/mo'">₹399/mo</span>
                             </div>
-                            <a href="#pricing" class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-[var(--eh-primary)] hover:text-white text-slate-700 flex items-center justify-center transition">
+                            <a href="/hosting/vps" class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-[var(--eh-primary)] hover:text-white text-slate-700 flex items-center justify-center transition">
                                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
                             </a>
                         </div>
@@ -451,7 +413,9 @@
             </div>
         </section>
 
-        <!-- SECTION 3: SIMPLE PRICING, NO SURPRISES (Section 3 of EricHost with Interactive Billing Cycle Switcher) -->
+        @include('partials.hosting-range')
+
+        <!-- SECTION 3: SIMPLE PRICING, NO SURPRISES (with Interactive Billing Cycle Switcher) -->
         <section id="pricing" class="scroll-mt-24 py-20 lg:py-28 bg-[var(--eh-ground)]">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -464,7 +428,7 @@
                         Simple pricing, <span class="eh-gradient-text">no surprises</span>
                     </h2>
                     <p class="text-[var(--eh-text-muted)] text-base sm:text-lg">
-                        Every plan includes free automated SSL, daily off-server backups, 1-click ZIP deployment engine and 24/7 support.
+                        Every plan includes free automated SSL, weekly automated backups, 1-click ZIP deployment engine and 24/7 support.
                     </p>
 
                     <!-- Interactive Billing Toggle Switch (Monthly vs Triennial/Annual with 20% discount) -->
@@ -473,19 +437,19 @@
                             <button @click="billingCycle = 'monthly'"
                                     :class="billingCycle === 'monthly' ? 'bg-white text-[var(--eh-ink)] shadow-md font-bold' : 'text-slate-600 hover:text-slate-900 font-semibold'"
                                     class="px-5 py-2.5 rounded-xl text-sm transition-all duration-200">
-                                Monthly Billing
+                                Monthly
                             </button>
                             <button @click="billingCycle = 'annual'"
                                     :class="billingCycle === 'annual' ? 'bg-white text-[var(--eh-ink)] shadow-md font-bold' : 'text-slate-600 hover:text-slate-900 font-semibold'"
                                     class="px-5 py-2.5 rounded-xl text-sm transition-all duration-200 flex items-center space-x-2">
-                                <span>Triennial / Annual</span>
+                                <span>Pay 3 years upfront</span>
                                 <span class="bg-emerald-500 text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full">Save 20%</span>
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- 3 Pricing Tier Cards (Exact EricHost Tiers: Business Bronze, Business Silver, Business Gold) -->
+                <!-- 3 Pricing Tier Cards (Business Bronze, Business Silver, Business Gold) -->
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch pt-4">
 
                     <!-- Plan 1: Business Bronze -->
@@ -506,7 +470,7 @@
                                     <span class="text-sm font-semibold text-[var(--eh-text-muted)]">/mo</span>
                                 </div>
                                 <p class="text-xs text-[var(--eh-text-subtle)] mt-2">
-                                    <span x-show="billingCycle === 'annual'">billed triennially · renews at ₹119/mo</span>
+                                    <span x-show="billingCycle === 'annual'"><span x-text="formatPrice(1116)"></span> upfront for 3 years · renews at <span x-text="formatPrice(119) + '/mo'"></span></span>
                                     <span x-show="billingCycle === 'monthly'">billed monthly · cancel anytime</span>
                                 </p>
                             </div>
@@ -562,7 +526,7 @@
                         </div>
                     </div>
 
-                    <!-- Plan 2: Business Silver (EricHost Most Popular) -->
+                    <!-- Plan 2: Business Silver (Most Popular) -->
                     <div class="bg-white rounded-3xl p-8 border-2 border-[var(--eh-primary)] eh-card-shadow eh-card-hover flex flex-col justify-between relative transform lg:-translate-y-3">
                         <!-- Most Popular Top Ribbon -->
                         <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-[var(--eh-primary)] to-[var(--eh-primary-2)] text-white text-xs font-black uppercase tracking-wider px-4 py-1 rounded-full shadow-lg">
@@ -585,7 +549,7 @@
                                     <span class="text-sm font-semibold text-[var(--eh-text-muted)]">/mo</span>
                                 </div>
                                 <p class="text-xs text-[var(--eh-text-subtle)] mt-2">
-                                    <span x-show="billingCycle === 'annual'">billed triennially · renews at ₹199/mo</span>
+                                    <span x-show="billingCycle === 'annual'"><span x-text="formatPrice(2844)"></span> upfront for 3 years · renews at <span x-text="formatPrice(199) + '/mo'"></span></span>
                                     <span x-show="billingCycle === 'monthly'">billed monthly · cancel anytime</span>
                                 </p>
                             </div>
@@ -611,7 +575,7 @@
                                 </li>
                                 <li class="flex items-center space-x-3">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 stroke-[3]"></i>
-                                    <span>Daily Automated Cloud Backups</span>
+                                    <span>Weekly Automated Backups</span>
                                 </li>
                                 <li class="flex items-center space-x-3">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 stroke-[3]"></i>
@@ -663,7 +627,7 @@
                                     <span class="text-sm font-semibold text-[var(--eh-text-muted)]">/mo</span>
                                 </div>
                                 <p class="text-xs text-[var(--eh-text-subtle)] mt-2">
-                                    <span x-show="billingCycle === 'annual'">billed triennially · renews at ₹319/mo</span>
+                                    <span x-show="billingCycle === 'annual'"><span x-text="formatPrice(7164)"></span> upfront for 3 years · renews at <span x-text="formatPrice(319) + '/mo'"></span></span>
                                     <span x-show="billingCycle === 'monthly'">billed monthly · cancel anytime</span>
                                 </p>
                             </div>
@@ -685,7 +649,7 @@
                                 </li>
                                 <li class="flex items-center space-x-3">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 stroke-[3]"></i>
-                                    <span>Daily Automated Cloud Backups</span>
+                                    <span>Weekly Automated Backups</span>
                                 </li>
                                 <li class="flex items-center space-x-3">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 stroke-[3]"></i>
@@ -705,7 +669,7 @@
                                 </li>
                                 <li class="flex items-center space-x-3">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 stroke-[3]"></i>
-                                    <span>Priority VIP 24/7 Phone &amp; Chat Support</span>
+                                    <span>Priority Email Support</span>
                                 </li>
                             </ul>
                         </div>
@@ -724,7 +688,7 @@
         </section>
 
 
-        <!-- SECTION 5: BUILT FOR SPEED, BACKED BY PEOPLE (Section 5 of EricHost) -->
+        <!-- SECTION 5: BUILT FOR SPEED, BACKED BY PEOPLE -->
         <section id="features" class="py-20 lg:py-28 bg-[var(--eh-ground)]">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -743,7 +707,7 @@
                 <!-- Grid of Speed & Support Highlights -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
 
-                    <!-- Feature 1: LiteSpeed + NVMe -->
+                    <!-- Feature 1: Gen4 NVMe Storage -->
                     <div class="bg-white rounded-3xl p-8 border border-[var(--eh-card-border)] eh-card-shadow eh-card-hover space-y-4">
                         <div class="flex items-center justify-between">
                             <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-[var(--eh-primary)] flex items-center justify-center font-bold">
@@ -751,9 +715,9 @@
                             </div>
                             <span class="font-heading font-black text-2xl text-[var(--eh-primary)] bg-indigo-50 px-3 py-1 rounded-xl">10×</span>
                         </div>
-                        <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)]">LiteSpeed + NVMe</h3>
+                        <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)]">Gen4 NVMe Storage</h3>
                         <p class="text-sm text-[var(--eh-text-muted)] leading-relaxed">
-                            Enterprise NVMe storage and LiteSpeed caching, so pages render before visitors think about leaving. Advanced HTTP/3 and real-time edge monitoring come as standard.
+                            Enterprise Gen4 NVMe storage, so pages render before visitors think about leaving. Fast edge routing and real-time node monitoring come as standard.
                         </p>
                         <p class="text-xs font-bold text-emerald-600 flex items-center gap-1.5 pt-2">
                             <i data-lucide="check" class="w-4 h-4"></i> 10× faster than SATA SSD drives
@@ -790,11 +754,11 @@
                             Automated SSL issued and renewed automatically on every account and custom domain. Full HTTPS protection with zero manual configuration.
                         </p>
                         <p class="text-xs font-bold text-emerald-600 flex items-center gap-1.5 pt-2">
-                            <i data-lucide="check" class="w-4 h-4"></i> Instant Let's Encrypt &amp; Cloudflare
+                            <i data-lucide="check" class="w-4 h-4"></i> Instant Let's Encrypt SSL
                         </p>
                     </div>
 
-                    <!-- Feature 4: Daily Backups -->
+                    <!-- Feature 4: Weekly Backups -->
                     <div class="bg-white rounded-3xl p-8 border border-[var(--eh-card-border)] eh-card-shadow eh-card-hover space-y-4">
                         <div class="flex items-center justify-between">
                             <div class="w-12 h-12 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center font-bold">
@@ -802,7 +766,7 @@
                             </div>
                             <span class="font-heading font-black text-lg text-cyan-600 bg-cyan-50 px-3 py-1 rounded-xl">Automated</span>
                         </div>
-                        <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)]">Daily Backups</h3>
+                        <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)]">Weekly Backups</h3>
                         <p class="text-sm text-[var(--eh-text-muted)] leading-relaxed">
                             Automatic off-server backups of your website files, configurations, and assets, so nothing is ever one accidental deletion away from lost.
                         </p>
@@ -817,14 +781,14 @@
                             <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
                                 <i data-lucide="headphones" class="w-6 h-6"></i>
                             </div>
-                            <span class="font-heading font-black text-2xl text-amber-600 bg-amber-50 px-3 py-1 rounded-xl">&lt;1 hr</span>
+                            <span class="font-heading font-black text-2xl text-amber-600 bg-amber-50 px-3 py-1 rounded-xl">Email</span>
                         </div>
                         <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)]">Support that Answers</h3>
                         <p class="text-sm text-[var(--eh-text-muted)] leading-relaxed">
-                            Real systems engineers on live chat, ticket and phone — including at midnight. We solve problems instead of passing you off to automated bots.
+                            Real systems engineers on email — including at midnight. We solve problems instead of passing you off to automated bots.
                         </p>
                         <p class="text-xs font-bold text-emerald-600 flex items-center gap-1.5 pt-2">
-                            <i data-lucide="check" class="w-4 h-4"></i> Average first response in minutes
+                            <i data-lucide="check" class="w-4 h-4"></i> Every message answered by an engineer
                         </p>
                     </div>
 
@@ -849,7 +813,7 @@
             </div>
         </section>
 
-        <!-- SECTION 6: THE THINGS THAT DECIDE WHETHER A SITE STAYS UP (Section 6 of EricHost) -->
+        <!-- SECTION 6: THE THINGS THAT DECIDE WHETHER A SITE STAYS UP -->
         <section class="py-20 lg:py-28 bg-[var(--eh-surface)]">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -873,9 +837,9 @@
                         <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-[var(--eh-primary)] flex items-center justify-center font-bold">
                             <i data-lucide="shield" class="w-6 h-6"></i>
                         </div>
-                        <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)]">Dedicated Secured Environment</h3>
+                        <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)]">Isolated Deploy Environment</h3>
                         <p class="text-sm text-[var(--eh-text-muted)] leading-relaxed">
-                            Maximum performance, custom configurations, scalable hardware, and an isolated execution environment — perfect for anything mission-critical.
+                            Each site runs in its own isolated execution environment on EcoHost's distributed nodes, with custom runtimes and automatic failover — steady performance, even when a neighbour site spikes.
                         </p>
                     </div>
 
@@ -884,9 +848,9 @@
                         <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
                             <i data-lucide="cloud-download" class="w-6 h-6"></i>
                         </div>
-                        <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)]">Daily Backup Facility</h3>
+                        <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)]">Weekly Backup Facility</h3>
                         <p class="text-sm text-[var(--eh-text-muted)] leading-relaxed">
-                            Automatic daily cloud backups of files, deployments, and databases, so nothing is ever one human mistake away from being gone forever.
+                            Automatic weekly cloud backups of files, deployments, and databases, so nothing is ever one human mistake away from being gone forever.
                         </p>
                     </div>
 
@@ -917,9 +881,9 @@
                         <div class="w-12 h-12 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center font-bold">
                             <i data-lucide="sparkles" class="w-6 h-6"></i>
                         </div>
-                        <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)]">Powered by LiteSpeed &amp; Cloudflare</h3>
+                        <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)]">Distributed Nodes &amp; Edge Routing</h3>
                         <p class="text-sm text-[var(--eh-text-muted)] leading-relaxed">
-                            LiteSpeed web server architecture with Cloudflare edge caching — the palpable speed difference visitors feel before reading a word.
+                            Your sites run on EcoHost's own distributed node network with edge routing and automatic failover — the speed difference visitors feel before reading a word.
                         </p>
                     </div>
 
@@ -938,7 +902,7 @@
             </div>
         </section>
 
-        <!-- SECTION 8: GLOBAL SERVER LOCATIONS & LATENCY TESTER (Section 8 of EricHost) -->
+        <!-- SECTION 8: GLOBAL SERVER LOCATIONS & LATENCY TESTER -->
         <section id="network" class="py-20 lg:py-28 bg-[var(--eh-ground)]">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -953,18 +917,10 @@
                         Hosting, cloud and VPS run from Mumbai for Indian traffic, with Toronto, London, Paris and Singapore available for global reach.
                     </p>
 
-                    <!-- Interactive Live Ping Trigger Button -->
-                    <div class="pt-2">
-                        <button @click="runPing()"
-                                :disabled="isPinging"
-                                class="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-[var(--eh-primary)] text-white text-xs font-bold transition shadow-md">
-                            <i data-lucide="radio" class="w-4 h-4 text-emerald-400" :class="isPinging ? 'animate-spin' : ''"></i>
-                            <span x-text="isPinging ? 'Measuring Live Latency...' : 'Test Live Server Latency'"></span>
-                        </button>
-                    </div>
+                    @include('partials.latency-tester')
                 </div>
 
-                <!-- Locations Grid (EricHost 5 Exact Locations) -->
+                <!-- Locations Grid (5 locations) -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5">
 
                     <!-- Location 1: Mumbai, India (Primary) -->
@@ -979,7 +935,7 @@
                         <p class="text-xs text-[var(--eh-text-muted)] mb-4">India · Local support, lowest latency in India</p>
                         <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200/60 flex items-center justify-between">
                             <span class="text-xs font-bold text-emerald-800">Latency:</span>
-                            <span class="font-mono text-xs font-bold text-emerald-700" x-text="pingResults.mumbai + ' ms'">24 ms</span>
+                            <span class="font-mono text-xs font-bold text-emerald-700">Test above ↑</span>
                         </div>
                     </div>
 
@@ -992,7 +948,7 @@
                         <p class="text-xs text-[var(--eh-text-muted)] mb-4">Southeast Asia · Tier-3 network center</p>
                         <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                             <span class="text-xs font-bold text-slate-700">Latency:</span>
-                            <span class="font-mono text-xs font-bold text-indigo-600" x-text="pingResults.singapore + ' ms'">48 ms</span>
+                            <span class="font-mono text-xs font-bold text-indigo-600">Test above ↑</span>
                         </div>
                     </div>
 
@@ -1005,7 +961,7 @@
                         <p class="text-xs text-[var(--eh-text-muted)] mb-4">United Kingdom · Enterprise-grade network</p>
                         <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                             <span class="text-xs font-bold text-slate-700">Latency:</span>
-                            <span class="font-mono text-xs font-bold text-indigo-600" x-text="pingResults.london + ' ms'">112 ms</span>
+                            <span class="font-mono text-xs font-bold text-indigo-600">Test above ↑</span>
                         </div>
                     </div>
 
@@ -1018,7 +974,7 @@
                         <p class="text-xs text-[var(--eh-text-muted)] mb-4">France · Green-powered, GDPR ready</p>
                         <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                             <span class="text-xs font-bold text-slate-700">Latency:</span>
-                            <span class="font-mono text-xs font-bold text-indigo-600" x-text="pingResults.paris + ' ms'">124 ms</span>
+                            <span class="font-mono text-xs font-bold text-indigo-600">Test above ↑</span>
                         </div>
                     </div>
 
@@ -1031,7 +987,7 @@
                         <p class="text-xs text-[var(--eh-text-muted)] mb-4">Canada · High throughput NVMe servers</p>
                         <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                             <span class="text-xs font-bold text-slate-700">Latency:</span>
-                            <span class="font-mono text-xs font-bold text-indigo-600" x-text="pingResults.toronto + ' ms'">168 ms</span>
+                            <span class="font-mono text-xs font-bold text-indigo-600">Test above ↑</span>
                         </div>
                     </div>
 
@@ -1040,7 +996,7 @@
             </div>
         </section>
 
-        <!-- SECTION 9: WE MOVE YOU ACROSS, FREE (3-Step Migration - Section 9 of EricHost) -->
+        <!-- SECTION 9: WE MOVE YOU ACROSS, FREE (3-Step Migration) -->
         <section class="relative overflow-hidden py-20 lg:py-28 bg-[var(--eh-surface)] border-y border-[var(--eh-rule)]">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
@@ -1063,7 +1019,7 @@
                         <span class="font-heading text-6xl font-black text-indigo-100 block mb-2">01</span>
                         <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)] mb-3">Tell us where you are</h3>
                         <p class="text-sm text-[var(--eh-text-muted)] leading-relaxed">
-                            Send us your current hosting provider details or cPanel credentials. One quick message or ticket is all that's required to initiate the migration.
+                            Send us your current hosting provider details or a ZIP archive of your site. One quick email to support is all that's required to initiate the migration.
                         </p>
                     </div>
 
@@ -1098,22 +1054,22 @@
             </div>
         </section>
 
-        <!-- SECTIONS 10-15: ECOHOST FEATURES & CONTROL PANEL SHOWCASE (Sections 10 to 15 of EricHost) -->
+        <!-- SECTIONS 10-15: ECOHOST FEATURES & CONTROL PANEL SHOWCASE -->
         <section class="py-20 lg:py-28 bg-[var(--eh-ground)]">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24">
 
-                <!-- Showcase 1: Dedicated Secured Control Panel -->
+                <!-- Showcase 1: Your EcoHost Control Panel -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
                     <div class="space-y-6">
                         <span class="text-xs font-bold text-[var(--eh-primary)] uppercase tracking-widest bg-indigo-50 px-3.5 py-1.5 rounded-full border border-indigo-100">
-                            Dedicated Secured Control Panel
+                            Your EcoHost Control Panel
                         </span>
                         <h2 class="font-heading text-3xl sm:text-4xl font-black text-[var(--eh-ink)] leading-tight">
                             Where Your Digital Presence <br>
                             <span class="eh-gradient-text">Finds a Home!</span>
                         </h2>
                         <p class="text-[var(--eh-text-muted)] text-base leading-relaxed">
-                            We offer high-speed dedicated secure control environments with NVMe SSD storage, free SSL certificates, automated deployments, daily backups, and global server locations.
+                            We offer high-speed isolated hosting environments with NVMe SSD storage, free SSL certificates, automated deployments, weekly backups, and global server locations.
                         </p>
                         <div class="space-y-3 text-sm text-[var(--eh-text)] font-semibold">
                             <div class="flex items-center space-x-3">
@@ -1180,7 +1136,7 @@
                             </div>
                             <p class="text-slate-400">Scanning archive: <span class="text-white font-bold">store-v1.zip</span></p>
                             <p class="text-emerald-400">✔ Compression ratio 1.2:1 (Safe)</p>
-                            <p class="text-emerald-400">✔ Dangerous extensions (.php, .sh, .py): None detected</p>
+                            <p class="text-emerald-400">✔ Dangerous archive entries: None detected</p>
                             <p class="text-emerald-400">✔ Path traversal validation: 0 violations</p>
                             <p class="text-indigo-300">✔ Auto-Failover Node Standby: Ready in Mumbai &amp; London</p>
                         </div>
@@ -1218,131 +1174,26 @@
             </div>
         </section>
 
-        <!-- SECTION 16: TRUSTED BY PEOPLE WHO SHIP THINGS (Customer Reviews - Section 16 of EricHost) -->
+        <!-- SECTION 16: WHAT EARLY USERS SAY -->
         <section class="py-20 lg:py-28 bg-[var(--eh-surface)] border-t border-[var(--eh-rule)]">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
                 <div class="text-center max-w-3xl mx-auto space-y-4 mb-16">
                     <span class="text-xs font-bold text-[var(--eh-primary)] uppercase tracking-widest bg-white px-3.5 py-1.5 rounded-full border border-[var(--eh-card-border)] shadow-sm">
-                        Customer Stories
+                        Early Feedback
                     </span>
                     <h2 class="font-heading text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--eh-ink)] tracking-tight">
-                        Trusted by people who <span class="eh-gradient-text">ship things</span>
+                        What early users <span class="eh-gradient-text">say</span>
                     </h2>
                     <p class="text-[var(--eh-text-muted)] text-base sm:text-lg">
-                        Real ratings and reviews from developers, creators, and businesses hosting their websites with us today.
+                        An early note from one of the first people to deploy with EcoHost's 1-click ZIP engine. We're collecting more feedback as the platform grows.
                     </p>
                 </div>
 
-                <!-- Testimonials 3-Grid -->
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Early user feedback — one honest quote so far -->
+                <div class="grid grid-cols-1 gap-6 max-w-xl mx-auto">
 
-                    <!-- Review 1: Sandip Pramanik (From EricHost) -->
-                    <div class="bg-white p-7 rounded-3xl border border-[var(--eh-card-border)] eh-card-shadow flex flex-col justify-between">
-                        <div>
-                            <div class="flex text-[var(--eh-star)] text-base mb-4">
-                                ★★★★★
-                            </div>
-                            <p class="text-sm text-[var(--eh-text)] leading-relaxed italic mb-6">
-                                "EcoHost is one of the best hosting providers I've used. Awesome service — I give them 10/10 for responsiveness, performance, and their support team. Keep it up!"
-                            </p>
-                        </div>
-                        <div class="flex items-center space-x-3 border-t border-[var(--eh-rule)] pt-4">
-                            <div class="w-10 h-10 rounded-full bg-indigo-100 text-[var(--eh-primary)] font-bold text-sm flex items-center justify-center">
-                                SP
-                            </div>
-                            <div>
-                                <h4 class="text-sm font-extrabold text-[var(--eh-ink)]">Sandip Pramanik</h4>
-                                <p class="text-xs text-[var(--eh-text-subtle)]">Software Engineer · Kolkata</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Review 2: Karan Prajapati (From EricHost) -->
-                    <div class="bg-white p-7 rounded-3xl border border-[var(--eh-card-border)] eh-card-shadow flex flex-col justify-between">
-                        <div>
-                            <div class="flex text-[var(--eh-star)] text-base mb-4">
-                                ★★★★★
-                            </div>
-                            <p class="text-sm text-[var(--eh-text)] leading-relaxed italic mb-6">
-                                "Excellent service provider with great customer support. From my experience, they're one of the best hosting providers out there, and their staff is knowledgeable and quick to help."
-                            </p>
-                        </div>
-                        <div class="flex items-center space-x-3 border-t border-[var(--eh-rule)] pt-4">
-                            <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 font-bold text-sm flex items-center justify-center">
-                                KP
-                            </div>
-                            <div>
-                                <h4 class="text-sm font-extrabold text-[var(--eh-ink)]">Karan Prajapati</h4>
-                                <p class="text-xs text-[var(--eh-text-subtle)]">Digital Agency Owner · Ahmedabad</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Review 3: Raunak Tripathi (From EricHost) -->
-                    <div class="bg-white p-7 rounded-3xl border border-[var(--eh-card-border)] eh-card-shadow flex flex-col justify-between">
-                        <div>
-                            <div class="flex text-[var(--eh-star)] text-base mb-4">
-                                ★★★★★
-                            </div>
-                            <p class="text-sm text-[var(--eh-text)] leading-relaxed italic mb-6">
-                                "EcoHost is the best hosting service provider I've come across — affordable, fast, and the support team is responsive even at midnight. Highly recommended."
-                            </p>
-                        </div>
-                        <div class="flex items-center space-x-3 border-t border-[var(--eh-rule)] pt-4">
-                            <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center">
-                                RT
-                            </div>
-                            <div>
-                                <h4 class="text-sm font-extrabold text-[var(--eh-ink)]">Raunak Tripathi</h4>
-                                <p class="text-xs text-[var(--eh-text-subtle)]">Web Developer · Lucknow</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Review 4: Abhimanyu Singh (From EricHost) -->
-                    <div class="bg-white p-7 rounded-3xl border border-[var(--eh-card-border)] eh-card-shadow flex flex-col justify-between">
-                        <div>
-                            <div class="flex text-[var(--eh-star)] text-base mb-4">
-                                ★★★★★
-                            </div>
-                            <p class="text-sm text-[var(--eh-text)] leading-relaxed italic mb-6">
-                                "EcoHost is fast and reliable. What I like most is how quickly their team resolves any issue. I recommend this hosting to every new blogger — you should definitely try it."
-                            </p>
-                        </div>
-                        <div class="flex items-center space-x-3 border-t border-[var(--eh-rule)] pt-4">
-                            <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-700 font-bold text-sm flex items-center justify-center">
-                                AS
-                            </div>
-                            <div>
-                                <h4 class="text-sm font-extrabold text-[var(--eh-ink)]">Abhimanyu Singh</h4>
-                                <p class="text-xs text-[var(--eh-text-subtle)]">Content Creator &amp; Blogger · Delhi</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Review 5: Anmol Garg (From EricHost) -->
-                    <div class="bg-white p-7 rounded-3xl border border-[var(--eh-card-border)] eh-card-shadow flex flex-col justify-between">
-                        <div>
-                            <div class="flex text-[var(--eh-star)] text-base mb-4">
-                                ★★★★★
-                            </div>
-                            <p class="text-sm text-[var(--eh-text)] leading-relaxed italic mb-6">
-                                "I've been using this hosting for over 2 years now. I rarely face any problems, and whenever I do, their support fixes it immediately. Server uptime has been rock-solid."
-                            </p>
-                        </div>
-                        <div class="flex items-center space-x-3 border-t border-[var(--eh-rule)] pt-4">
-                            <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 font-bold text-sm flex items-center justify-center">
-                                AG
-                            </div>
-                            <div>
-                                <h4 class="text-sm font-extrabold text-[var(--eh-ink)]">Anmol Garg</h4>
-                                <p class="text-xs text-[var(--eh-text-subtle)]">Startup Founder · Bangalore</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Review 6: Neha Sharma -->
+                    <!-- Review: Neha Sharma (EcoHost early user) -->
                     <div class="bg-white p-7 rounded-3xl border border-[var(--eh-card-border)] eh-card-shadow flex flex-col justify-between">
                         <div>
                             <div class="flex text-[var(--eh-star)] text-base mb-4">
@@ -1368,7 +1219,7 @@
             </div>
         </section>
 
-        <!-- SECTION: FAQ ACCORDION (Exact Questions from EricHost) -->
+        <!-- SECTION: FAQ ACCORDION -->
         <section id="faq" class="py-20 lg:py-28 bg-[var(--eh-ground)]">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -1424,7 +1275,7 @@
                             </span>
                         </button>
                         <div x-show="faqOpen === 3" x-transition class="px-6 pb-6 text-sm text-[var(--eh-text-muted)] leading-relaxed border-t border-slate-100 pt-4">
-                            Our primary India infrastructure runs directly out of tier-4 data centers in Mumbai, ensuring sub-30ms round-trip latency across India. Toronto, London, Paris and Singapore nodes are also available for global workloads and multi-region failover.
+                            Our primary India infrastructure runs directly out of tier-4 data centers in Mumbai, ensuring low-latency access across India. Toronto, London, Paris and Singapore nodes are also available for global workloads and multi-region failover.
                         </div>
                     </div>
 
@@ -1438,7 +1289,7 @@
                             </span>
                         </button>
                         <div x-show="faqOpen === 4" x-transition class="px-6 pb-6 text-sm text-[var(--eh-text-muted)] leading-relaxed border-t border-slate-100 pt-4">
-                            Every single EcoHost website and subdomain includes a free Let's Encrypt and Cloudflare SSL certificate, issued and renewed automatically. There is nothing to configure and nothing extra to buy.
+                            Every single EcoHost website and subdomain includes a free Let's Encrypt SSL certificate, issued and renewed automatically. There is nothing to configure and nothing extra to buy.
                         </div>
                     </div>
 
@@ -1452,7 +1303,7 @@
                             </span>
                         </button>
                         <div x-show="faqOpen === 5" x-transition class="px-6 pb-6 text-sm text-[var(--eh-text-muted)] leading-relaxed border-t border-slate-100 pt-4">
-                            Technical support runs 24/7/365 across live chat, ticket and phone. It is staffed directly by knowledgeable Linux systems engineers rather than bot scripts. Our average first response time is under an hour.
+                            Email support@ecohost.in any time and our engineers will pick it up personally — no bots. Live chat and phone support are coming as the team grows.
                         </div>
                     </div>
 
@@ -1466,7 +1317,7 @@
                             </span>
                         </button>
                         <div x-show="faqOpen === 6" x-transition class="px-6 pb-6 text-sm text-[var(--eh-text-muted)] leading-relaxed border-t border-slate-100 pt-4">
-                            Yes! You can instantly upgrade between Starter, Business Silver, and Gold tiers, or scale to dedicated CoCalc and VPS nodes whenever your website grows. Upgrades happen with zero downtime and prorated pricing.
+                            Yes! You can upgrade between Business Bronze, Business Silver, and Business Gold, or scale to dedicated nodes and VPS when your website grows. Upgrades happen with zero downtime.
                         </div>
                     </div>
 
@@ -1474,14 +1325,14 @@
 
                 <div class="text-center mt-12">
                     <p class="text-sm text-[var(--eh-text-muted)]">
-                        Still have questions? <a href="#support" class="text-[var(--eh-primary)] font-bold underline hover:text-[var(--eh-primary-dark)]">Contact our 24/7 support desk &rarr;</a>
+                        Still have questions? <a href="mailto:support@ecohost.in" class="text-[var(--eh-primary)] font-bold underline hover:text-[var(--eh-primary-dark)]">Email our support desk &rarr;</a>
                     </p>
                 </div>
 
             </div>
         </section>
 
-        <!-- SECTION 17: CALL TO ACTION BANNER (Section 17 of EricHost) -->
+        <!-- SECTION 17: CALL TO ACTION BANNER -->
         <section id="support" class="relative overflow-hidden bg-gradient-to-br from-[var(--eh-ink)] via-[var(--eh-primary-dark)] to-[var(--eh-primary)] text-white py-20 lg:py-24">
             <!-- Background Radial Glow -->
             <div class="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-indigo-400/20 blur-3xl pointer-events-none"></div>
@@ -1509,7 +1360,7 @@
                     </a>
                 </div>
 
-                <!-- 4 Bottom Guarantee Badges (Exact EricHost Badges) -->
+                <!-- 4 Bottom Guarantee Badges -->
                 <div class="pt-8 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs sm:text-sm font-semibold text-indigo-200 border-t border-white/10 mt-10">
                     <div class="flex items-center gap-2">
                         <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
@@ -1534,15 +1385,15 @@
 
     </main>
 
-    <!-- MEGA FOOTER (Exact EricHost 5-Column Hierarchy, Badges & Details) -->
+    <!-- MEGA FOOTER -->
     <footer class="bg-slate-950 text-slate-400 py-16 border-t border-slate-900 text-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <!-- Top Footer Experience Badges Strip (EricHost Signature) -->
+            <!-- Top Footer Experience Badges Strip -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pb-12 border-b border-slate-900 mb-12">
                 <div class="flex items-center space-x-4 bg-slate-900/60 p-4 rounded-2xl border border-slate-800/80">
-                    <div class="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold">
-                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    <div class="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold shrink-0">
+                        <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
                     </div>
                     <div>
                         <p class="font-heading font-black text-white text-xl">99.9% Uptime</p>
@@ -1551,22 +1402,22 @@
                 </div>
 
                 <div class="flex items-center space-x-4 bg-slate-900/60 p-4 rounded-2xl border border-slate-800/80">
-                    <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
-                        <i data-lucide="award" class="w-6 h-6"></i>
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold shrink-0">
+                        <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                     </div>
                     <div>
-                        <p class="font-heading font-black text-white text-xl">7+ Years</p>
-                        <p class="text-xs text-slate-400">Operational Experience in Hosting Architecture</p>
+                        <p class="font-heading font-black text-white text-xl">Under 30s</p>
+                        <p class="text-xs text-slate-400">ZIP upload to live website</p>
                     </div>
                 </div>
 
                 <div class="flex items-center space-x-4 bg-slate-900/60 p-4 rounded-2xl border border-slate-800/80">
-                    <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center font-bold">
-                        <i data-lucide="headphones" class="w-6 h-6"></i>
+                    <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center font-bold shrink-0">
+                        <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
                     </div>
                     <div>
                         <p class="font-heading font-black text-white text-xl">24/7 Support</p>
-                        <p class="text-xs text-slate-400">Dedicated engineers on chat, ticket &amp; phone</p>
+                        <p class="text-xs text-slate-400">Dedicated engineers on email, day and night</p>
                     </div>
                 </div>
             </div>
@@ -1590,14 +1441,6 @@
                             <i data-lucide="mail" class="w-4 h-4 text-indigo-400"></i>
                             <a href="mailto:support@ecohost.in" class="hover:text-white transition">support@ecohost.in</a>
                         </p>
-                        <p class="flex items-center space-x-2">
-                            <i data-lucide="phone" class="w-4 h-4 text-indigo-400"></i>
-                            <span>+91 80 6937 8184</span>
-                        </p>
-                        <p class="flex items-start space-x-2">
-                            <i data-lucide="map-pin" class="w-4 h-4 text-indigo-400 shrink-0 mt-0.5"></i>
-                            <span>H. NO. 125, Tech Vihar, Opposite BBD, Chinhat, Lucknow, UP 226028 IN</span>
-                        </p>
                     </div>
                 </div>
 
@@ -1605,12 +1448,12 @@
                 <div>
                     <h4 class="font-bold text-white mb-4 uppercase tracking-wider text-xs">Web Hosting</h4>
                     <ul class="space-y-2.5 text-xs">
-                        <li><a href="#pricing" class="hover:text-white transition">Mini Hosting</a></li>
-                        <li><a href="#pricing" class="hover:text-white transition">Shared Hosting</a></li>
-                        <li><a href="#services" class="hover:text-white transition">Indian Cloud Hosting</a></li>
-                        <li><a href="#pricing" class="hover:text-white transition">Business Hosting</a></li>
-                        <li><a href="#pricing" class="hover:text-white transition">Enterprise Hosting</a></li>
-                        <li><a href="#services" class="hover:text-white transition">Reseller Hosting</a></li>
+                        <li><a href="/hosting/shared" class="hover:text-white transition">Mini Hosting</a></li>
+                        <li><a href="/hosting/shared" class="hover:text-white transition">Shared Hosting</a></li>
+                        <li><a href="/hosting/cloud" class="hover:text-white transition">Indian Cloud Hosting</a></li>
+                        <li><a href="/hosting/business" class="hover:text-white transition">Business Hosting</a></li>
+                        <li><a href="/hosting/enterprise" class="hover:text-white transition">Enterprise Hosting</a></li>
+                        <li><a href="/hosting/reseller" class="hover:text-white transition">Reseller Hosting</a></li>
                     </ul>
                 </div>
 
@@ -1618,12 +1461,22 @@
                 <div>
                     <h4 class="font-bold text-white mb-4 uppercase tracking-wider text-xs">Servers &amp; Cloud</h4>
                     <ul class="space-y-2.5 text-xs">
-                        <li><a href="#services" class="hover:text-white transition">VPS Server</a></li>
-                        <li><a href="#services" class="hover:text-white transition">Indian VPS Server</a></li>
-                        <li><a href="#services" class="hover:text-white transition">Managed VPS</a></li>
-                        <li><a href="#services" class="hover:text-white transition">Dedicated Server</a></li>
-                        <li><a href="#network" class="hover:text-white transition">Managed Server Services</a></li>
-                        <li><a href="#services" class="hover:text-white transition">1-Click ZIP Engine</a></li>
+                        <li><a href="/hosting/vps" class="hover:text-white transition">VPS Server</a></li>
+                        <li><a href="/hosting/vps-india" class="hover:text-white transition">Indian VPS Server</a></li>
+                        <li><a href="/hosting/managed-vps" class="hover:text-white transition">Managed VPS</a></li>
+                        <li><a href="/hosting/dedicated" class="hover:text-white transition">Dedicated Server</a></li>
+                        <li><a href="/hosting/managed" class="hover:text-white transition">Managed Server Services</a></li>
+                        <li><a href="{{ route('websites.create') }}" class="hover:text-white transition">1-Click ZIP Engine</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Domains (Coming Soon — domain registration is not built yet) -->
+                <div>
+                    <h4 class="font-bold text-white mb-4 uppercase tracking-wider text-xs">Domains</h4>
+                    <ul class="space-y-2.5 text-xs">
+                        <li><a href="/domains" class="hover:text-white transition">Domain Registration — Coming Soon</a></li>
+                        <li><a href="/domains" class="hover:text-white transition">Domain Transfer — Coming Soon</a></li>
+                        <li><a href="/domains" class="hover:text-white transition">Domain Search — Coming Soon</a></li>
                     </ul>
                 </div>
 
@@ -1633,31 +1486,28 @@
                     <h4 class="font-bold text-white mb-4 uppercase tracking-wider text-xs">Company</h4>
                     <ul class="space-y-2.5 text-xs">
                         <li><a href="#features" class="hover:text-white transition">About Us</a></li>
-                        <li><a href="#support" class="hover:text-white transition">Contact Us</a></li>
-                        <li><a href="#pricing" class="hover:text-white transition">Affiliate Program</a></li>
-                        <li><a href="#faq" class="hover:text-white transition">Support &amp; FAQ</a></li>
-                        <li><a href="#" class="hover:text-white transition">Terms of Service</a></li>
-                        <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+                        <li><a href="mailto:support@ecohost.in" class="hover:text-white transition">Contact Us</a></li>
+                        <li><a href="{{ route('support.contact') }}" class="hover:text-white transition">Support &amp; FAQ</a></li>
+                        <li><a href="{{ route('kb.index') }}" class="hover:text-white transition">Knowledge Base</a></li>
+                        <li><a href="{{ route('status') }}" class="hover:text-white transition">System Status</a></li>
+                        <li><a href="/terms" class="hover:text-white transition">Terms of Service</a></li>
+                        <li><a href="/privacy" class="hover:text-white transition">Privacy Policy</a></li>
                     </ul>
                 </div>
 
             </div>
 
-            <!-- Bottom Copyright & Accepted Payment Methods -->
+            <!-- Bottom Copyright -->
             <div class="border-t border-slate-900 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
                 <p>&copy; {{ date('Y') }} EcoHost Platform. All Rights Reserved. Built with high-speed NVMe technology in India.</p>
 
-                <div class="flex items-center space-x-3 text-slate-400">
-                    <span class="text-[11px] font-semibold text-slate-500">Accepted:</span>
-                    <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] font-bold">UPI</span>
-                    <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] font-bold">RuPay</span>
-                    <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] font-bold">Visa / Master</span>
-                    <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] font-bold">NetBanking</span>
-                </div>
+                <p class="text-[11px] text-slate-500">Payments are invoiced manually — no payment gateway is connected yet.</p>
             </div>
 
         </div>
     </footer>
+
+    @include('partials.support-widget')
 
     <script>
         // Icons are rendered by resources/js/app.js; this guarded call is a no-op safety net.

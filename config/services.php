@@ -35,6 +35,16 @@ return [
         ],
     ],
 
+    'google' => [
+        // Google sign-in (Laravel Socialite). Leave empty until OAuth
+        // credentials are created in Google Cloud Console; the login
+        // button then shows an honest "not configured yet" message
+        // instead of failing. Never commit real keys here.
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+    ],
+
     'cocalc' => [
         // NOTE: the cluster shared secret lives ONLY in config/ecohost.php
         // ('cluster_token', from COCALC_SECRET_KEY) with no default value.

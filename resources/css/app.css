@@ -1,5 +1,11 @@
 @import 'tailwindcss';
 
+/* Alpine.js cloak: hide x-cloak elements until Alpine boots (prevents the
+   mobile drawer / dropdown flash on first paint). */
+[x-cloak] {
+    display: none !important;
+}
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 

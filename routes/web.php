@@ -9,6 +9,18 @@ use App\Http\Controllers\WebsiteController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Api\NodeHeartbeatController;
 use App\Http\Controllers\TerminalController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\Auth\SocialiteController;
+use App\Http\Controllers\BillingController;
+use App\Http\Controllers\BlogController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CurrencyController;
+use App\Http\Controllers\HostingController;
+use App\Http\Controllers\KnowledgeBaseController;
+use App\Http\Controllers\LatencyController;
+use App\Http\Controllers\StatusController;
+use App\Http\Controllers\SupportController;
 use App\Services\IngressRoutingService;
 use Illuminate\Support\Facades\Route;
 
@@ -52,6 +64,28 @@ Route::domain('{subdomain}.ecohost.local')
 Route::get('/', function () {
     return view('landing');
 })->middleware('throttle:ingress');
+
+// Public pages: legal, domains (Coming Soon), hosting products, support, blog, status
+Route::get('/terms', fn () => view('legal.terms'))->name('terms');
+Route::get('/privacy', fn () => view('legal.privacy'))->name('privacy');
+Route::get('/domains', fn () => view('domains-coming-soon'))->name('domains');
+
+Route::get('/hosting/shared', [HostingController::class, 'shared'])->name('hosting.shared');
+Route::get('/hosting/business', [HostingController::class, 'business'])->name('hosting.business');
+Route::get('/hosting/cloud', [HostingController::class, 'cloud'])->name('hosting.cloud');
+Route::get('/hosting/vps', [HostingController::class, 'vps'])->name('hosting.vps');
+Route::get('/hosting/enterprise', [HostingController::class, 'enterprise'])->name('hosting.enterprise');
+Route::get('/hosting/reseller', [HostingController::class, 'reseller'])->name('hosting.reseller');
+
+Route::get('/support/contact', [SupportController::class, 'contact'])->name('support.contact');
+Route::get('/support/kb', [KnowledgeBaseController::class, 'index'])->name('kb.index');
+Route::get('/support/kb/{slug}', [KnowledgeBaseController::class, 'show'])->name('kb.show');
+Route::post('/support/tickets', [SupportController::class, 'store'])->middleware('throttle:10,1')->name('support.tickets.store');
+Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
+Route::get('/status', [StatusController::class, 'index'])->name('status');
+Route::get('/api/latency', [LatencyController::class, 'show'])->middleware('throttle:api')->name('api.latency');
+Route::post('/currency', [CurrencyController::class, 'set'])->name('currency.set');
 Route::post('/api/cocalc/register-node', [SettingsController::class, 'registerNode'])->middleware('throttle:node-api')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 
 // Edge Proxy / Caddy / Cloudflare On-Demand SSL Verification Endpoint
@@ -121,11 +155,26 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:login');
+
+    Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->middleware('throttle:6,1')->name('password.email');
+    Route::get('/reset-password/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-password', [ResetPasswordController::class, 'reset'])->middleware('throttle:6,1')->name('password.update');
+
+    Route::get('/auth/google', [SocialiteController::class, 'redirectToGoogle'])->name('auth.google.redirect');
+    Route::get('/auth/google/callback', [SocialiteController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 });
 
 // Authenticated Routes
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+    // Support tickets (logged-in users; outside 'verified' so unverified users can reach support)
+    Route::get('/support/tickets', [SupportController::class, 'index'])->name('support.tickets.index');
+    Route::get('/support/tickets/create', [SupportController::class, 'create'])->name('support.tickets.create');
+    Route::get('/support/tickets/{ticket}', [SupportController::class, 'show'])->name('support.tickets.show');
+    Route::post('/support/tickets/{ticket}/reply', [SupportController::class, 'reply'])->name('support.tickets.reply');
+    Route::post('/support/tickets/{ticket}/close', [SupportController::class, 'close'])->name('support.tickets.close');
 
     // Email verification (required before the dashboard and everything below)
     Route::get('/email/verify', function () {
@@ -218,11 +267,23 @@ Route::middleware('auth')->group(function () {
         // Node receiver URL (admin only — before F3 any authenticated user
         // could rewrite the live .env through this endpoint)
         Route::put('/settings/node-url', [SettingsController::class, 'updateNodeUrl'])->name('settings.node');
+
+        // Billing: admin confirms a real payment was received (the only activation path)
+        Route::post('/admin/billing/invoices/{invoice}/mark-paid', [BillingController::class, 'markPaid'])->name('admin.billing.invoices.mark-paid');
     });
 
     // Settings Routes
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::put('/settings/profile', [SettingsController::class, 'updateProfile'])->name('settings.profile');
     Route::put('/settings/password', [SettingsController::class, 'updatePassword'])->name('settings.password');
+
+    // Checkout + billing (plan slugs come from config/plans.php)
+    Route::get('/checkout/{plan}', [CheckoutController::class, 'show'])->name('checkout.show');
+    Route::post('/checkout/{plan}', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::get('/billing/payment-instructions/{invoice}', [CheckoutController::class, 'paymentInstructions'])->name('billing.payment-instructions');
+    Route::get('/billing/services', [BillingController::class, 'services'])->name('billing.services');
+    Route::get('/billing/invoices', [BillingController::class, 'invoices'])->name('billing.invoices');
+    Route::get('/billing/invoices/{invoice}', [BillingController::class, 'showInvoice'])->name('billing.invoices.show');
+    Route::post('/billing/orders/{order}/renew', [BillingController::class, 'renew'])->name('billing.orders.renew');
     });
 });
