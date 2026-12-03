@@ -67,7 +67,13 @@ class EcoHostBackup extends Command
                 }
             } else {
                 // Generic SQL dump fallback for MySQL / Postgres
-                $tables = DB::connection()->getDoctrineSchemaManager()->listTableNames();
+                // Schema builder needs no doctrine/dbal (not installed).
+                // getTables() returns arrays in Laravel 11+ and objects in
+                // older versions; normalise to plain table names either way.
+                $tables = array_map(
+                    fn ($table) => is_array($table) ? $table['name'] : $table->name,
+                    DB::connection()->getSchemaBuilder()->getTables()
+                );
                 $sqlContent = "-- EcoHost Database Backup\n-- Generated: " . now()->toIso8601String() . "\n\n";
                 foreach ($tables as $table) {
                     $rows = DB::table($table)->get()->toArray();

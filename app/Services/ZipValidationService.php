@@ -9,14 +9,20 @@ use RuntimeException;
 class ZipValidationService
 {
     /**
-     * Maximum allowed extracted size in bytes (1 GB)
+     * Maximum allowed extracted size in bytes (500 MB)
      */
-    private const MAX_EXTRACTED_SIZE_BYTES = 1073741824;
+    private const MAX_EXTRACTED_SIZE_BYTES = 524288000;
 
     /**
-     * Maximum number of file entries allowed inside a zip (100,000 files)
+     * Maximum number of file entries allowed inside a zip (10,000 files)
      */
-    private const MAX_FILE_ENTRIES = 100000;
+    private const MAX_FILE_ENTRIES = 10000;
+
+    /**
+     * Maximum allowed compression ratio (uncompressed / compressed).
+     * Entries above this are treated as zip bombs.
+     */
+    private const MAX_COMPRESSION_RATIO = 100;
 
     /**
      * Universal dangerous binary, OS script, and compiled library extensions
@@ -85,15 +91,24 @@ class ZipValidationService
                 $totalBytes += $stat['size'];
                 if ($totalBytes > self::MAX_EXTRACTED_SIZE_BYTES) {
                     throw new RuntimeException(
-                        'ZIP archive exceeds the maximum allowed extracted size of 1 GB. ' .
+                        'ZIP archive exceeds the maximum allowed extracted size of 500 MB. ' .
                         'This may be a zip bomb or an oversized archive.'
+                    );
+                }
+
+                // Zip bomb protection: reject extreme compression ratios
+                if (!empty($stat['size']) && !empty($stat['comp_size']) && ($stat['size'] / $stat['comp_size']) > self::MAX_COMPRESSION_RATIO) {
+                    throw new RuntimeException(
+                        "Suspicious compression ratio detected in ZIP entry: \"{$stat['name']}\". Upload rejected."
                     );
                 }
 
                 $entryName = $stat['name'];
 
-                // Path traversal protection: reject any entry with ../ or absolute paths
+                // Path traversal / NUL-byte protection: reject any entry with
+                // ../, absolute paths, or a NUL byte in its name
                 if (
+                    str_contains($entryName, chr(0)) ||
                     str_contains($entryName, '../') ||
                     str_contains($entryName, '..\\') ||
                     str_starts_with($entryName, '/') ||

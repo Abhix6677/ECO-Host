@@ -119,14 +119,22 @@ class RollbackService
         $computedChecksum = hash_file('sha256', $archiveFile);
         $expectedChecksum = $deployment->artifact_hash;
 
-        $matches = empty($expectedChecksum) || hash_equals($expectedChecksum, $computedChecksum);
-
-        // If deployment had no hash recorded previously, save the computed hash now
-        if (empty($expectedChecksum) && $computedChecksum) {
-            $deployment->update(['artifact_hash' => $computedChecksum]);
-            $expectedChecksum = $computedChecksum;
-            $matches = true;
+        // An empty expected hash is NOT a match: a rollback target with no
+        // recorded checksum cannot prove the archive on disk is the one it
+        // claims to be. (Previously the code auto-trusted the archive and
+        // even saved the computed hash as if it were the expected one.)
+        if (empty($expectedChecksum)) {
+            return [
+                'valid' => false,
+                'reason' => 'No expected SHA-256 hash recorded for this deployment; rollback refused',
+                'computed_hash' => $computedChecksum,
+                'expected_hash' => $expectedChecksum,
+                'archive_path' => $archiveFile,
+                'size_bytes' => filesize($archiveFile),
+            ];
         }
+
+        $matches = hash_equals($expectedChecksum, $computedChecksum);
 
         return [
             'valid' => $matches,

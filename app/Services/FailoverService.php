@@ -35,7 +35,7 @@ class FailoverService
         $results = [];
 
         try {
-            $heartbeatTimeout = (int) config('failover.heartbeat_timeout', 15);
+            $heartbeatTimeout = (int) config('failover.heartbeat_timeout', 30);
             $nodes = Node::all();
 
             foreach ($nodes as $node) {
@@ -63,7 +63,7 @@ class FailoverService
                         Log::warning("Node {$node->name} [ID: {$node->id}] detected UNHEALTHY/TIMEOUT.");
 
                         if ($wasActive) {
-                            $failoverResult = $this->failoverNode($node, "Heartbeat timeout or probe failed while ACTIVE");
+                            $failoverResult = $this->failoverNode($node, "Heartbeat timeout or probe failed while ACTIVE", null, true);
                             $results[] = $failoverResult;
                         } else {
                             $node->status = Node::STATUS_OFFLINE;
@@ -94,8 +94,39 @@ class FailoverService
 
     /**
      * Atomically failover from a failed node to the best healthy available standby node.
+     *
+     * Acquires the global failover lock itself, unless $alreadyLocked is true
+     * (checkAndFailover() already holds the lock — cache locks are not
+     * re-entrant, so a second get() would fail and the failover would be
+     * skipped). Without the lock, two concurrent failovers could promote
+     * two different standbys to ACTIVE.
      */
-    public function failoverNode(Node $failedNode, string $reason = 'Node failure detected', ?Website $website = null): array
+    public function failoverNode(Node $failedNode, string $reason = 'Node failure detected', ?Website $website = null, bool $alreadyLocked = false): array
+    {
+        if ($alreadyLocked) {
+            return $this->runFailover($failedNode, $reason, $website);
+        }
+
+        $lockTtl = (int) config('failover.lock_ttl', 10);
+        $lock = Cache::lock('ecohost:failover:global_lock', $lockTtl);
+
+        if (!$lock->get()) {
+            Log::info("FailoverService: failover locked by another concurrent process. Skipping.");
+            return ['success' => false, 'error' => 'Failover already in progress'];
+        }
+
+        try {
+            return $this->runFailover($failedNode, $reason, $website);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * The failover itself (DB transaction). Only call with the global
+     * failover lock held — use failoverNode() or checkAndFailover().
+     */
+    private function runFailover(Node $failedNode, string $reason, ?Website $website): array
     {
         $startTime = microtime(true);
 
@@ -366,6 +397,41 @@ class FailoverService
             Log::info("Node {$backup->name} promoted to ACTIVE.");
         } else {
             Log::critical('No backup/available nodes available! All sites are down.');
+        }
+    }
+
+    /**
+     * Promote the best standby to ACTIVE under the global failover lock.
+     * Used by the ingress path when no active node exists at all.
+     */
+    public function promoteStandby(?Website $website = null): ?Node
+    {
+        $lockTtl = (int) config('failover.lock_ttl', 10);
+        $lock = Cache::lock('ecohost:failover:global_lock', $lockTtl);
+
+        if (!$lock->get()) {
+            Log::info("FailoverService: standby promotion locked by another concurrent process. Skipping.");
+            return null;
+        }
+
+        try {
+            $active = Node::where('status', Node::STATUS_ACTIVE)->first();
+            if ($active) {
+                return $active;
+            }
+
+            $candidate = $this->selectFailoverNode($website);
+            if (!$candidate) {
+                return null;
+            }
+
+            $candidate->status = Node::STATUS_ACTIVE;
+            $candidate->save();
+            Log::info("FailoverService: Promoted standby node {$candidate->name} to ACTIVE (no active node existed).");
+
+            return $candidate;
+        } finally {
+            $lock->release();
         }
     }
 

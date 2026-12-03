@@ -6,6 +6,8 @@ use App\Models\Website;
 use App\Services\IngressRoutingService;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 use Symfony\Component\HttpFoundation\Response;
 
 class CustomDomainIngressMiddleware
@@ -27,8 +29,13 @@ class CustomDomainIngressMiddleware
             return $next($request);
         }
 
-        // Look up website by custom domain
-        $website = Website::where('custom_domain', $host)->first();
+        // Look up website by custom domain (cached 60s, like the other
+        // ingress routes; testing bypasses the cache like they do)
+        $website = app()->environment('testing')
+            ? Website::where('custom_domain', $host)->first()
+            : Cache::remember("ecohost:ingress:domain:{$host}", 60, function () use ($host) {
+                return Website::where('custom_domain', $host)->first();
+            });
 
         if (!$website) {
             return $next($request);
@@ -44,8 +51,17 @@ class CustomDomainIngressMiddleware
             abort(404, "Website '{$website->name}' ({$host}) is verified but has not been deployed yet. Please deploy the website from the EcoHost dashboard.");
         }
 
+        // Same 300/min per-IP limit as the other ingress routes.
+        $throttleKey = 'ingress:custom-domain:' . $request->ip();
+        $throttleLimit = (int) config('ecohost.ingress_rate_limit_per_minute', 300);
+        if (RateLimiter::tooManyAttempts($throttleKey, $throttleLimit)) {
+            abort(429, 'Too many requests.');
+        }
+        RateLimiter::hit($throttleKey, 60);
+
         // Proxy the request through EcoHost Ingress routing engine
         $cleanPath = '/' . ltrim($request->getPathInfo(), '/');
+
         if ($cleanPath === '//') {
             $cleanPath = '/';
         }

@@ -89,14 +89,10 @@ class IngressRoutingService
                 $node = $failoverResult['promoted_node'] ?? null;
                 $servedByFailover = true;
             } else {
-                // No active node; select a standby
-                $candidate = $this->failoverService->selectFailoverNode($website);
-                if ($candidate) {
-                    $candidate->status = Node::STATUS_ACTIVE;
-                    $candidate->save();
-                    $node = $candidate;
-                    $servedByFailover = true;
-                }
+                // No active node; promote the best standby under the global
+                // failover lock (see FailoverService::promoteStandby()).
+                $node = $this->failoverService->promoteStandby($website);
+                $servedByFailover = $node !== null;
             }
         }
 
@@ -150,41 +146,40 @@ class IngressRoutingService
 
         if (!$node) {
             $sub = $cleanPath ? ltrim($cleanPath, '/') : 'index.html';
-            $localFile = public_path('storage/sites/' . $website->slug . '/' . $sub);
 
-            if (!is_file($localFile)) {
-                if (!empty($website->docroot)) {
-                    $docrootClean = trim($website->docroot, '/');
-                    $docrootFile = public_path('storage/sites/' . $website->slug . '/' . $docrootClean . '/' . $sub);
-                    if (is_file($docrootFile)) {
-                        $localFile = $docrootFile;
-                    } elseif (is_dir($docrootFile)) {
-                        if (is_file($docrootFile . '/index.html')) {
-                            $localFile = $docrootFile . '/index.html';
-                        } elseif (is_file($docrootFile . '/index.htm')) {
-                            $localFile = $docrootFile . '/index.htm';
-                        }
+            // Every candidate file is resolved through resolveLocalFile(),
+            // which realpaths the request and refuses anything outside
+            // public/storage/sites/{slug} (e.g. /live/{slug}/../../../.env).
+            $localFile = $this->resolveLocalFile($website, $sub);
+
+            if ($localFile === null) {
+                $dir = $this->resolveLocalDir($website, $sub);
+                if ($dir !== null) {
+                    $localFile = $this->resolveLocalFile($website, $sub . '/index.html')
+                        ?? $this->resolveLocalFile($website, $sub . '/index.htm');
+                }
+            }
+
+            if ($localFile === null && !empty($website->docroot)) {
+                $docrootClean = trim($website->docroot, '/');
+                $localFile = $this->resolveLocalFile($website, $docrootClean . '/' . $sub);
+                if ($localFile === null) {
+                    $docrootDir = $this->resolveLocalDir($website, $docrootClean . '/' . $sub);
+                    if ($docrootDir !== null) {
+                        $localFile = $this->resolveLocalFile($website, $docrootClean . '/' . $sub . '/index.html')
+                            ?? $this->resolveLocalFile($website, $docrootClean . '/' . $sub . '/index.htm');
                     }
                 }
             }
 
-            if (!is_file($localFile)) {
-                if (empty($cleanPath) || $cleanPath === '/') {
-                    if ($website->entry_point && is_file(public_path('storage/sites/' . $website->slug . '/' . $website->entry_point))) {
-                        $localFile = public_path('storage/sites/' . $website->slug . '/' . $website->entry_point);
-                    } elseif (is_file(public_path('storage/sites/' . $website->slug . '/index.htm'))) {
-                        $localFile = public_path('storage/sites/' . $website->slug . '/index.htm');
-                    }
-                } elseif (is_dir($localFile)) {
-                    if (is_file($localFile . '/index.html')) {
-                        $localFile = $localFile . '/index.html';
-                    } elseif (is_file($localFile . '/index.htm')) {
-                        $localFile = $localFile . '/index.htm';
-                    }
+            if ($localFile === null && (empty($cleanPath) || $cleanPath === '/')) {
+                if ($website->entry_point) {
+                    $localFile = $this->resolveLocalFile($website, $website->entry_point);
                 }
+                $localFile ??= $this->resolveLocalFile($website, 'index.htm');
             }
 
-            if (is_file($localFile)) {
+            if ($localFile !== null && is_file($localFile)) {
                 $ext = pathinfo($localFile, PATHINFO_EXTENSION);
                 $mimes = [
                     'html' => 'text/html; charset=utf-8',
@@ -319,6 +314,45 @@ class IngressRoutingService
             Log::warning("Ingress exception connecting to node {$node->name}: {$e->getMessage()}. Attempting secondary node fallback...");
             return $this->retryOnAlternativeNode($website, $node, $cleanPath, $request, $startTime);
         }
+    }
+
+    /**
+     * Resolve a requested path to a real path strictly inside the site's
+     * local storage directory (public/storage/sites/{slug}). Returns null
+     * when the path does not exist or escapes the site directory — a
+     * request like /live/{slug}/../../../.env, or a symlink inside the
+     * site directory pointing outside it, is refused instead of served.
+     */
+    private function resolveLocalPath(Website $website, string $subPath): ?string
+    {
+        $siteRoot = realpath(public_path('storage/sites/' . $website->slug));
+        if ($siteRoot === false) {
+            return null;
+        }
+
+        $candidate = $siteRoot . DIRECTORY_SEPARATOR . ltrim(str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $subPath), DIRECTORY_SEPARATOR);
+        $real = realpath($candidate);
+        if ($real === false) {
+            return null;
+        }
+
+        if ($real !== $siteRoot && !str_starts_with($real, $siteRoot . DIRECTORY_SEPARATOR)) {
+            return null;
+        }
+
+        return $real;
+    }
+
+    private function resolveLocalFile(Website $website, string $subPath): ?string
+    {
+        $real = $this->resolveLocalPath($website, $subPath);
+        return $real !== null && is_file($real) ? $real : null;
+    }
+
+    private function resolveLocalDir(Website $website, string $subPath): ?string
+    {
+        $real = $this->resolveLocalPath($website, $subPath);
+        return $real !== null && is_dir($real) ? $real : null;
     }
 
     private function retryOnAlternativeNode(Website $website, Node $failedNode, string $subPath, ?Request $request = null, ?float $startTime = null)
