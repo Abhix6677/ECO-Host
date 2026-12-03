@@ -67,7 +67,7 @@
                         <i data-lucide="lock" class="w-4 h-4"></i>
                     </div>
                     <input type="password" name="password" id="password" required
-                           placeholder="At least 8 characters"
+                           placeholder="At least 12 characters"
                            class="w-full pl-9 pr-3.5 py-2 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[var(--eh-ink)] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[var(--eh-primary)] focus:ring-2 focus:ring-indigo-500/20 text-xs sm:text-sm font-semibold transition shadow-xs">
                 </div>
             </div>

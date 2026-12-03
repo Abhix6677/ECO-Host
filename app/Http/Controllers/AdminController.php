@@ -200,7 +200,7 @@ class AdminController extends Controller
             ->latest()
             ->paginate(30);
 
-        return response()->json($logs);
+        return view('admin.failover-logs', compact('logs'));
     }
 
     public function triggerFailover(Node $node, FailoverService $failoverService)

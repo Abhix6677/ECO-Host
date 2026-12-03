@@ -67,6 +67,7 @@
                     <input type="checkbox" name="remember" class="w-3.5 h-3.5 rounded bg-slate-50 border-slate-300 text-[var(--eh-primary)] focus:ring-indigo-500 focus:ring-offset-0">
                     <span class="text-xs font-semibold text-slate-600">Remember this device</span>
                 </label>
+                <a href="{{ route('password.request') }}" class="text-xs font-extrabold text-[var(--eh-primary)] hover:underline">Forgot password?</a>
             </div>
 
             <button type="submit"
@@ -89,6 +90,18 @@
                 </template>
             </button>
         </form>
+
+        <div class="mt-5 flex items-center gap-3">
+            <span class="flex-1 h-px bg-slate-100"></span>
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">or</span>
+            <span class="flex-1 h-px bg-slate-100"></span>
+        </div>
+
+        <a href="{{ route('auth.google.redirect') }}"
+           class="mt-4 w-full py-2.5 sm:py-3 px-4 bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 font-extrabold text-xs sm:text-sm rounded-xl transition-all flex items-center justify-center space-x-2.5 shadow-xs">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.29A7.2 7.2 0 0 1 4.89 12c0-.8.14-1.57.38-2.29V6.62H1.29a12 12 0 0 0 0 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42A11.98 11.98 0 0 0 12 0 12 12 0 0 0 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg>
+            <span>Continue with Google</span>
+        </a>
 
         <div class="mt-5 pt-4 border-t border-slate-100 text-center">
             <p class="text-xs text-[var(--eh-text-muted)] font-medium">
