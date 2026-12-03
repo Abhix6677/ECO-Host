@@ -9,4 +9,6 @@ Artisan::command('inspire', function () {
 
 \Illuminate\Support\Facades\Schedule::command('nodes:monitor')->everyMinute();
 \Illuminate\Support\Facades\Schedule::command('websites:verify-domains')->everyFiveMinutes();
+\Illuminate\Support\Facades\Schedule::command('websites:probe-health')->everyFiveMinutes();
+\Illuminate\Support\Facades\Schedule::command('ecohost:backup')->daily();
 

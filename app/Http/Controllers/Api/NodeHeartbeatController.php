@@ -20,55 +20,28 @@ class NodeHeartbeatController extends Controller
             ?: $request->bearerToken()
             ?: $request->input('token');
 
-        $nodeId = $request->input('node_id');
-        $nodeSlug = $request->input('node_slug');
-
-        $query = Node::query();
-
-        if ($token) {
-            $query->where(function ($q) use ($token, $nodeId, $nodeSlug) {
-                $q->where('auth_token', $token);
-                if ($nodeId) {
-                    $q->orWhere('id', $nodeId);
-                }
-                if ($nodeSlug) {
-                    $q->orWhere('slug', $nodeSlug);
-                }
-            });
-        } elseif ($nodeId) {
-            $query->where('id', $nodeId);
-        } elseif ($nodeSlug) {
-            $query->where('slug', $nodeSlug);
-        } else {
+        // Authentication is by token ONLY. The old code fell back to looking
+        // a node up by id/slug (letting anyone claim any node) and even
+        // assigned the heartbeat's token to a token-less node. Both are gone:
+        // a heartbeat never assigns or overwrites auth_token. Missing token
+        // and no matching node both return 401, so node existence is not
+        // leaked. Tokens are issued only from the admin UI (generateToken).
+        if (!$token) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Missing node authentication or identifier',
+                'message' => 'Missing node authentication token',
             ], 401);
         }
 
-        $node = $query->first();
+        $node = Node::where('auth_token', $token)->first();
 
-        if (!$node) {
+        if (!$node || !hash_equals((string) $node->auth_token, (string) $token)) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Node not found or authentication failed',
-            ], 404);
+                'message' => 'Invalid node authentication token',
+            ], 401);
         }
 
-        // Validate token if node has one set
-        if ($node->auth_token) {
-            if (!$token || !hash_equals($node->auth_token, (string) $token)) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => 'Invalid node authentication token',
-                ], 401);
-            }
-        }
-
-        // If node did not have token yet, assign it
-        if (!$node->auth_token && $token) {
-            $node->auth_token = $token;
-        }
 
         $previousStatus = $node->status;
         $now = now();
@@ -188,7 +161,7 @@ class NodeHeartbeatController extends Controller
             'node_id' => $node->id,
             'node_status' => $node->status,
             'heartbeat_interval' => (int) config('failover.heartbeat_interval', 5),
-            'heartbeat_timeout' => (int) config('failover.heartbeat_timeout', 15),
+            'heartbeat_timeout' => (int) config('failover.heartbeat_timeout', 30),
             'sync_required' => $syncRequired,
             'missing_or_outdated_sites' => $missingOrOutdatedSites,
             'cleanup_summary' => $cleanupSummary,

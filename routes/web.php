@@ -51,15 +51,15 @@ Route::domain('{subdomain}.ecohost.local')
 // Public Landing Page & Webhooks
 Route::get('/', function () {
     return view('landing');
-});
-Route::post('/api/cocalc/register-node', [SettingsController::class, 'registerNode'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+})->middleware('throttle:ingress');
+Route::post('/api/cocalc/register-node', [SettingsController::class, 'registerNode'])->middleware('throttle:node-api')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 
 // Edge Proxy / Caddy / Cloudflare On-Demand SSL Verification Endpoint
 Route::get('/api/domains/validate-ssl', [WebsiteController::class, 'validateSsl'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 
 // Node Heartbeat and Telemetry API
-Route::post('/api/nodes/heartbeat', [NodeHeartbeatController::class, 'heartbeat'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
-Route::post('/api/node/heartbeat', [NodeHeartbeatController::class, 'heartbeat'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+Route::post('/api/nodes/heartbeat', [NodeHeartbeatController::class, 'heartbeat'])->middleware('throttle:node-api')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+Route::post('/api/node/heartbeat', [NodeHeartbeatController::class, 'heartbeat'])->middleware('throttle:node-api')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 
 // Favicon Route to prevent errors
 Route::get('/favicon.ico', function () {
@@ -117,16 +117,36 @@ Route::any('/storage/sites/{slug}/{path?}', function ($slug, $path = '') {
 // Authentication Routes
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
-    Route::post('/register', [RegisterController::class, 'register']);
+    Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:register');
 
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [LoginController::class, 'login']);
+    Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:login');
 });
 
 // Authenticated Routes
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+    // Email verification (required before the dashboard and everything below)
+    Route::get('/email/verify', function () {
+        return view('auth.verify-email');
+    })->name('verification.notice');
+
+    Route::get('/email/verify/{id}/{hash}', function (\Illuminate\Foundation\Auth\EmailVerificationRequest $request) {
+        $request->fulfill();
+
+        return redirect()->route('dashboard')->with('success', 'Email verified successfully!');
+    })->middleware(['signed'])->name('verification.verify');
+
+    Route::post('/email/verification-notification', function (\Illuminate\Http\Request $request) {
+        $request->user()->sendEmailVerificationNotification();
+
+        return back()->with('success', 'Verification link sent!');
+    })->middleware(['throttle:6,1'])->name('verification.send');
+
+    Route::middleware('verified')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
 
     // Website Routes
     Route::get('/websites/{website}/status', [WebsiteController::class, 'status'])->name('websites.status');
@@ -194,11 +214,15 @@ Route::middleware('auth')->group(function () {
         Route::post('/admin/ai-settings/test', [AdminController::class, 'testAiConnection'])->name('admin.ai.test');
         Route::post('/admin/ai/test', [AdminController::class, 'testAiConnection']);
         Route::post('/admin/ai-assistant/chat', [AdminController::class, 'chatAiAssistant'])->name('admin.ai.chat');
+
+        // Node receiver URL (admin only — before F3 any authenticated user
+        // could rewrite the live .env through this endpoint)
+        Route::put('/settings/node-url', [SettingsController::class, 'updateNodeUrl'])->name('settings.node');
     });
 
     // Settings Routes
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::put('/settings/profile', [SettingsController::class, 'updateProfile'])->name('settings.profile');
     Route::put('/settings/password', [SettingsController::class, 'updatePassword'])->name('settings.password');
-    Route::put('/settings/node-url', [SettingsController::class, 'updateNodeUrl'])->name('settings.node');
+    });
 });
