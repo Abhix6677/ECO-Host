@@ -63,7 +63,29 @@ Route::domain('{subdomain}.ecohost.local')
 
 // Public Landing Page & Webhooks
 Route::get('/', function () {
-    return view('landing');
+    // Hero telemetry badge shows the REAL primary node status (same
+    // honesty rule as StatusController): online only when the node's
+    // status is active/available, it is not cordoned, and its heartbeat
+    // is fresh. No node -> the badge links to /status instead.
+    // A missing/unreachable nodes table (e.g. a test DB without
+    // migrations, or a fresh install) degrades to the no-node badge
+    // instead of a 500 — the landing page must never crash on telemetry.
+    $node = null;
+    $nodeOnline = false;
+    try {
+        $node = \App\Models\Node::orderByDesc('last_heartbeat_at')->first();
+        $nodeOnline = $node
+            && in_array($node->status, [\App\Models\Node::STATUS_ACTIVE, \App\Models\Node::STATUS_AVAILABLE])
+            && !$node->is_cordoned
+            && $node->isHeartbeatFresh();
+    } catch (\Throwable $e) {
+        report($e);
+    }
+
+    return view('landing', [
+        'heroNode' => $node,
+        'heroNodeOnline' => (bool) $nodeOnline,
+    ]);
 })->middleware('throttle:ingress');
 
 // Public pages: legal, domains (Coming Soon), hosting products, support, blog, status

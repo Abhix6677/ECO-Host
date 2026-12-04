@@ -276,10 +276,22 @@
                                     </div>
                                 </div>
 
-                                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-bold whitespace-nowrap shrink-0">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-                                    <span>Mumbai node · online</span>
-                                </div>
+                                @if (($heroNode ?? null) && ($heroNodeOnline ?? false))
+                                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-bold whitespace-nowrap shrink-0">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                                        <span>{{ $heroNode->name }} · online</span>
+                                    </div>
+                                @elseif (($heroNode ?? null))
+                                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-bold whitespace-nowrap shrink-0">
+                                        <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                                        <span>{{ $heroNode->name }} · offline</span>
+                                    </div>
+                                @else
+                                    <a href="{{ route('status') }}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-600 text-xs font-bold whitespace-nowrap shrink-0 hover:text-[var(--eh-primary)] transition">
+                                        <span class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+                                        <span>No nodes yet · view status</span>
+                                    </a>
+                                @endif
                             </div>
 
                             <!-- Interactive Deployment Terminal Visual -->
