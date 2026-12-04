@@ -18,6 +18,7 @@ class Invoice extends Model
         'paid_at',
         'payment_reference',
         'razorpay_link_id',
+        'utr_reference',
     ];
 
     protected $casts = [

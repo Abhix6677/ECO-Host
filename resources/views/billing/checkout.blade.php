@@ -69,6 +69,8 @@
                 <strong class="text-[var(--eh-ink)]">How payment works:</strong>
                 @if ($razorpayConfigured)
                     confirming creates your order and an unpaid invoice. The next page lets you pay online with Razorpay (UPI, cards, netbanking) — your service activates automatically once the payment is confirmed. Prices exclude applicable taxes. 7-day money-back guarantee.
+                @elseif ($upiConfigured ?? false)
+                    confirming creates your order and an unpaid invoice. The next page lets you pay by UPI — scan the QR code or tap the payment link, then submit your payment reference. Your service is activated after an admin confirms the payment was received. Prices exclude applicable taxes. 7-day money-back guarantee.
                 @else
                     confirming creates your order and an unpaid invoice. EcoHost has no payment gateway yet, so the next page explains how to pay — and your service is activated only after an admin confirms the payment was received. Prices exclude applicable taxes. 7-day money-back guarantee.
                 @endif

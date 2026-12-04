@@ -34,6 +34,12 @@
                 <dt class="text-[11px] font-extrabold text-[var(--eh-text-subtle)] uppercase tracking-wider">Due date</dt>
                 <dd class="font-bold text-[var(--eh-ink)] mt-0.5">{{ $invoice->due_date->format('d M Y') }}</dd>
             </div>
+            @if ($invoice->utr_reference)
+            <div>
+                <dt class="text-[11px] font-extrabold text-[var(--eh-text-subtle)] uppercase tracking-wider">UPI payment reference (UTR)</dt>
+                <dd class="font-mono font-bold text-[var(--eh-ink)] mt-0.5 break-all">{{ $invoice->utr_reference }}</dd>
+            </div>
+            @endif
             @if ($order->renews_at)
                 <div>
                     <dt class="text-[11px] font-extrabold text-[var(--eh-text-subtle)] uppercase tracking-wider">Service renews</dt>
@@ -48,7 +54,7 @@
         <p class="text-xs text-[var(--eh-text-subtle)] mt-5 pt-4 border-t border-[var(--eh-rule)]">Prices exclude applicable taxes. 7-day money-back guarantee on all hosting purchases.</p>
     </div>
 
-    @if ($invoice->isUnpaid())
+    @if ($invoice->isUnpaid() && ! ($upiConfigured ?? false))
         <div class="rounded-2xl border-2 border-amber-300 bg-amber-50 p-5 sm:p-6">
             <div class="flex items-start gap-3">
                 <i data-lucide="alert-triangle" class="w-6 h-6 text-amber-600 shrink-0 mt-0.5"></i>
@@ -72,6 +78,15 @@
                 Only use this after you have actually received the payment for invoice <strong class="text-[var(--eh-ink)]">{{ $invoice->number }}</strong>.
                 Marking it paid activates the customer's service. There is no undo on this page — a wrong confirmation has to be fixed in the database.
             </p>
+            @if ($invoice->utr_reference)
+                <p class="text-xs sm:text-sm text-[var(--eh-text-muted)] mt-2 leading-relaxed">
+                    Customer submitted UPI reference: <strong class="font-mono text-[var(--eh-ink)]">{{ $invoice->utr_reference }}</strong> — match it against the bank statement before confirming.
+                </p>
+            @else
+                <p class="text-xs sm:text-sm text-[var(--eh-text-muted)] mt-2 leading-relaxed">
+                    No payment reference submitted yet — ask the customer for the UTR, or confirm the payment another way.
+                </p>
+            @endif
             @if ($invoice->isUnpaid())
                 <form method="POST" action="{{ route('admin.billing.invoices.mark-paid', $invoice) }}" class="mt-4">
                     @csrf

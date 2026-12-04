@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Invoice;
 use App\Models\Order;
 use App\Services\BillingService;
+use App\Services\UpiService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
@@ -32,7 +34,7 @@ class BillingController extends Controller
         return view('billing.invoices', compact('invoices'));
     }
 
-    public function showInvoice(Invoice $invoice)
+    public function showInvoice(Invoice $invoice, UpiService $upi)
     {
         $order = $invoice->order;
 
@@ -40,7 +42,76 @@ class BillingController extends Controller
             abort(403);
         }
 
-        return view('billing.invoice', compact('invoice', 'order'));
+        return view('billing.invoice', [
+            'invoice' => $invoice,
+            'order' => $order,
+            'upiConfigured' => $upi->configured(),
+        ]);
+    }
+
+    /**
+     * Customer submits the UTR / transaction reference after paying
+     * by direct UPI. This only RECORDS the reference — it never marks
+     * anything paid. Activation still happens only when an admin
+     * verifies the payment and calls markPaid (the single activation
+     * path, via BillingService::markInvoicePaid).
+     */
+    public function submitUtr(Invoice $invoice, Request $request)
+    {
+        $order = $invoice->order;
+
+        if ($order->user_id !== Auth::id()) {
+            abort(403);
+        }
+
+        if ($invoice->isPaid()) {
+            return redirect()
+                ->route('billing.payment-instructions', $invoice)
+                ->with('error', 'Invoice '.$invoice->number.' is already paid.');
+        }
+
+        $validated = $request->validate([
+            'utr_reference' => ['required', 'string', 'min:6', 'max:64'],
+        ]);
+
+        $invoice->update(['utr_reference' => trim($validated['utr_reference'])]);
+
+        // Explicit redirect (not back()): the previous URL in the
+        // session can be the QR image endpoint, which would bounce
+        // the customer onto a raw PNG instead of the payment page.
+        return redirect()
+            ->route('billing.payment-instructions', $invoice)
+            ->with('success', 'Thanks — your payment reference has been saved. An admin will verify the payment against the bank statement and activate your service.');
+    }
+
+    /**
+     * QR code PNG for the invoice's direct-UPI payment. Rendered
+     * locally by UpiService — no external QR API is involved.
+     * Owner or admin only; 404 when UPI is not configured or the
+     * invoice is already paid (nothing left to pay for).
+     */
+    public function upiQr(Invoice $invoice, UpiService $upi)
+    {
+        $order = $invoice->order;
+
+        if ($order->user_id !== Auth::id() && ! Auth::user()->is_admin) {
+            abort(403);
+        }
+
+        if (! $upi->configured() || $invoice->isPaid()) {
+            abort(404);
+        }
+
+        $png = $upi->qrPng($invoice);
+
+        if ($png === null) {
+            abort(404);
+        }
+
+        return response($png, 200, [
+            'Content-Type' => 'image/png',
+            'Cache-Control' => 'private, max-age=300',
+        ]);
     }
 
     /**

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Invoice;
 use App\Models\Order;
 use App\Services\RazorpayService;
+use App\Services\UpiService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -71,6 +72,7 @@ class CheckoutController extends Controller
             'amount' => $this->termAmount($plan, $cycle),
             'renewalAmount' => $this->renewalAmount($plan, $cycle),
             'razorpayConfigured' => app(RazorpayService::class)->configured(),
+            'upiConfigured' => app(UpiService::class)->configured(),
         ]);
     }
 
@@ -127,11 +129,12 @@ class CheckoutController extends Controller
      * Payment-instructions page for an invoice.
      *
      * When Razorpay is configured the page offers a hosted payment
-     * link; otherwise it states honestly that payment details still
-     * have to be configured by the admin before launch — no payment
-     * details are ever invented here.
+     * link; when direct UPI is configured it offers the UPI QR code
+     * and intent link; otherwise it states honestly that payment
+     * details still have to be configured by the admin before launch
+     * — no payment details are ever invented here.
      */
-    public function paymentInstructions(Invoice $invoice)
+    public function paymentInstructions(Invoice $invoice, UpiService $upi)
     {
         $order = $invoice->order;
 
@@ -143,6 +146,10 @@ class CheckoutController extends Controller
             'invoice' => $invoice,
             'order' => $order,
             'razorpayConfigured' => app(RazorpayService::class)->configured(),
+            'upiConfigured' => $upi->configured(),
+            'upiId' => $upi->payeeId(),
+            'upiPayeeName' => $upi->payeeName(),
+            'upiIntentUrl' => $upi->intentUrl($invoice),
         ]);
     }
 }

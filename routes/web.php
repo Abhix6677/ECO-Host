@@ -313,6 +313,12 @@ Route::middleware('auth')->group(function () {
     // Razorpay checkout: hosted payment link + return callback.
     Route::post('/billing/invoices/{invoice}/razorpay/link', [RazorpayController::class, 'createLink'])->name('billing.razorpay.link');
     Route::get('/billing/razorpay/callback', [RazorpayController::class, 'callback'])->name('billing.razorpay.callback');
+
+    // Direct UPI (manual flow, no gateway): customer submits the UTR
+    // after paying to EcoHost's own UPI ID; QR code is rendered
+    // locally. Neither route pays anything — activation stays admin-only.
+    Route::post('/billing/invoices/{invoice}/utr', [BillingController::class, 'submitUtr'])->name('billing.invoices.utr');
+    Route::get('/billing/invoices/{invoice}/upi-qr', [BillingController::class, 'upiQr'])->name('billing.invoices.upi-qr');
     });
 });
 

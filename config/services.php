@@ -57,6 +57,21 @@ return [
         'webhook_secret' => env('RAZORPAY_WEBHOOK_SECRET'),
     ],
 
+    'upi' => [
+        // Direct UPI payments to EcoHost's own UPI ID (manual flow,
+        // no gateway, no third-party account in the middle). The
+        // customer pays from any UPI app, then submits the UTR /
+        // transaction reference on the payment page; an admin verifies
+        // it against the bank statement and marks the invoice paid.
+        // Leave empty until the ID is set in .env; with no ID the
+        // payment page keeps the honest "not configured" state.
+        // The ID is a payment address shown to customers on the
+        // payment-instructions page — it is not a secret — but it is
+        // still read from the environment, never hardcoded in git.
+        'id' => env('ECOHOST_UPI_ID'),
+        'payee_name' => env('ECOHOST_UPI_PAYEE_NAME', 'EcoHost'),
+    ],
+
     'cocalc' => [
         // NOTE: the cluster shared secret lives ONLY in config/ecohost.php
         // ('cluster_token', from COCALC_SECRET_KEY) with no default value.
