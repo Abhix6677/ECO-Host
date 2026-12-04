@@ -27,11 +27,11 @@
             <i data-lucide="mail-check" class="w-6 h-6"></i>
         </div>
         <p class="text-sm text-[var(--eh-text)] leading-relaxed font-medium">
-            We sent a verification link to<br>
+            We sent a 6-digit verification code to<br>
             <strong class="text-[var(--eh-ink)]">{{ auth()->user()->email ?? '' }}</strong>.<br>
-            Click the link in that email to unlock your EcoHost dashboard.
+            Enter the code below to unlock your EcoHost dashboard.
         </p>
-        <p class="text-xs text-[var(--eh-text-muted)] mt-3">Didn't get it? Check your spam folder, or request a new link below.</p>
+        <p class="text-xs text-[var(--eh-text-muted)] mt-3">The code expires in 15 minutes. Wrong codes are limited to 5 tries — after that, request a new code.</p>
 
         @if (session('success'))
             <div class="mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
@@ -39,11 +39,32 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('verification.send') }}" class="mt-5">
+        @if ($errors->has('code'))
+            <div class="mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+                {{ $errors->first('code') }}
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('verification.verify') }}" class="mt-5">
+            @csrf
+            <label for="code" class="block text-xs font-bold text-[var(--eh-text-muted)] text-left mb-1.5">Verification code</label>
+            <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" autofocus required
+                   placeholder="••••••"
+                   class="w-full text-center text-2xl font-black tracking-[0.5em] py-2.5 sm:py-3 px-4 bg-white border {{ $errors->has('code') ? 'border-red-300' : 'border-[var(--eh-card-border)]' }} rounded-xl text-[var(--eh-ink)] placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-[var(--eh-primary)] focus:border-transparent transition">
+            <button type="submit"
+                    class="mt-3 w-full py-2.5 sm:py-3 px-4 bg-gradient-to-r from-[var(--eh-primary)] to-[var(--eh-primary-2)] hover:from-[var(--eh-primary-dark)] hover:to-[var(--eh-primary)] text-white font-extrabold text-xs sm:text-sm rounded-xl eh-glow-button transition-all transform active:scale-[0.98] flex items-center justify-center space-x-2 shadow-md">
+                <span>Verify code</span>
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            </button>
+        </form>
+
+        <p class="text-xs text-[var(--eh-text-muted)] mt-4">Didn't get it? Check your spam folder, or request a new code below.</p>
+
+        <form method="POST" action="{{ route('verification.send') }}" class="mt-3">
             @csrf
             <button type="submit"
-                    class="w-full py-2.5 sm:py-3 px-4 bg-gradient-to-r from-[var(--eh-primary)] to-[var(--eh-primary-2)] hover:from-[var(--eh-primary-dark)] hover:to-[var(--eh-primary)] text-white font-extrabold text-xs sm:text-sm rounded-xl eh-glow-button transition-all transform active:scale-[0.98] flex items-center justify-center space-x-2 shadow-md">
-                <span>Resend verification email</span>
+                    class="w-full py-2.5 px-4 bg-white border border-[var(--eh-card-border)] hover:border-[var(--eh-primary)] text-[var(--eh-primary)] font-extrabold text-xs sm:text-sm rounded-xl transition-all transform active:scale-[0.98] flex items-center justify-center space-x-2">
+                <span>Resend code</span>
                 <i data-lucide="send" class="w-3.5 h-3.5"></i>
             </button>
         </form>

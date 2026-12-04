@@ -168,7 +168,7 @@
                     <i data-lucide="lock" class="w-4 h-4 text-[var(--eh-primary)]"></i>
                     <span>Update Password</span>
                 </h3>
-                <p class="text-xs text-[var(--eh-text-muted)] font-medium mt-0.5">Ensure your account uses a strong, random password</p>
+                <p class="text-xs text-[var(--eh-text-muted)] font-medium mt-0.5">Your password must be exactly 6 digits</p>
             </div>
 
             <form method="POST" action="{{ route('settings.password') }}" class="space-y-4">
@@ -195,7 +195,7 @@
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                             <i data-lucide="lock" class="w-4 h-4"></i>
                         </div>
-                        <input type="password" name="password" id="password" required
+                        <input type="password" name="password" id="password" required maxlength="6" inputmode="numeric" placeholder="Exactly 6 digits"
                                class="w-full pl-9 pr-3.5 py-2 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[var(--eh-ink)] text-xs sm:text-sm font-semibold focus:outline-none focus:bg-white focus:border-[var(--eh-primary)] focus:ring-2 focus:ring-indigo-500/20 transition shadow-xs">
                     </div>
                     @error('password')

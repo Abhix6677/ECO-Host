@@ -26,7 +26,7 @@ class KnowledgeBaseController extends Controller
                 'body' => [
                     ['p' => 'EcoHost hosts websites from a ZIP upload or a GitHub repository, on a small cluster of compute nodes that you manage from one dashboard. There is no control panel to learn: you upload, EcoHost deploys, and you get a live URL.'],
                     ['heading' => '1. Create an account'],
-                    ['p' => 'Register with your name, email address, and a password of at least 12 characters. You will receive a verification email — you need to verify before you can use the dashboard. If the email does not arrive, check spam, or request a new link from the verification page.'],
+                    ['p' => 'Register with your name, email address, and a 6-digit numeric password. You will receive a 6-digit verification code by email — enter it on the verification page before you can use the dashboard. If the email does not arrive, check spam, or request a new code from the verification page.'],
                     ['heading' => '2. Upload your website'],
                     ['p' => 'From the dashboard, choose Upload Website. Give the site a name, pick the project type (Static, Laravel, Node.js, Python, or PHP), and upload a ZIP of your project. Uploads are limited to 500 MB and 10,000 files.'],
                     ['heading' => '3. Deploy and visit it'],

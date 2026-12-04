@@ -3,15 +3,17 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Notifications\VerifyEmailWithCode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 /**
  * Email verification must be a STANDALONE page: a logged-in but
  * unverified user sees only the verification card — no dashboard
- * sidebar, no app top bar. After the signed link is clicked, the
- * user lands on the dashboard home and the dashboard unlocks.
+ * sidebar, no app top bar. Verification is by 6-digit CODE (no
+ * signed link): after the correct code is entered, the user lands
+ * on the dashboard home and the dashboard unlocks.
  */
 class EmailVerificationStandaloneTest extends TestCase
 {
@@ -25,6 +27,7 @@ class EmailVerificationStandaloneTest extends TestCase
 
         $page->assertStatus(200);
         $page->assertSee('Verify your email');
+        $page->assertSee('verification code');
         $page->assertDontSee('My Websites');
         $page->assertDontSee('Upload Website');
         $page->assertDontSee('Deployments');
@@ -41,17 +44,24 @@ class EmailVerificationStandaloneTest extends TestCase
         $response->assertRedirect(route('verification.notice'));
     }
 
-    public function test_signed_link_verifies_and_redirects_to_dashboard_home(): void
+    public function test_correct_code_verifies_and_redirects_to_dashboard_home(): void
     {
+        Notification::fake();
+
         $user = User::factory()->unverified()->create();
+        $user->sendEmailVerificationNotification();
 
-        $url = URL::temporarySignedRoute(
-            'verification.verify',
-            now()->addMinutes(60),
-            ['id' => $user->id, 'hash' => sha1($user->email)]
-        );
+        $code = null;
+        Notification::assertSentTo($user, VerifyEmailWithCode::class, function ($notification) use (&$code) {
+            $code = $notification->code;
 
-        $response = $this->actingAs($user)->get($url);
+            return true;
+        });
+        $this->assertNotNull($code);
+
+        $response = $this->actingAs($user)->post(route('verification.verify'), [
+            'code' => $code,
+        ]);
 
         $response->assertRedirect(route('dashboard'));
         $this->assertTrue($user->fresh()->hasVerifiedEmail());

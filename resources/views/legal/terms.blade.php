@@ -34,7 +34,7 @@
 
             <section class="space-y-2">
                 <h2 class="font-extrabold text-lg">2. Your account</h2>
-                <p class="text-sm text-slate-600 leading-relaxed">You must provide a valid email address and verify it before using the dashboard. You are responsible for keeping your password safe — passwords must be at least 12 characters — and for everything done under your account. Tell us immediately at <a href="mailto:support@ecohost.in" class="text-indigo-600 font-semibold hover:underline">support@ecohost.in</a> if you believe your account has been compromised.</p>
+                <p class="text-sm text-slate-600 leading-relaxed">You must provide a valid email address and verify it before using the dashboard. You are responsible for keeping your password safe — passwords must be exactly 6 digits — and for everything done under your account. Tell us immediately at <a href="mailto:support@ecohost.in" class="text-indigo-600 font-semibold hover:underline">support@ecohost.in</a> if you believe your account has been compromised.</p>
             </section>
 
             <section class="space-y-2">

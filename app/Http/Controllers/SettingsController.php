@@ -7,7 +7,6 @@ use App\Services\CoCalcReceiverService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
 
 class SettingsController extends Controller
 {
@@ -56,7 +55,10 @@ class SettingsController extends Controller
     }
 
     /**
-     * Update user password.
+     * Update user password. Rule (Aarush's decision, 2026-12-05):
+     * exactly 6 numeric digits — same rule as registration and
+     * reset. This replaces Password::defaults() (min 8) and the old
+     * 12-character minimum (see §35).
      */
     public function updatePassword(Request $request)
     {
@@ -64,7 +66,9 @@ class SettingsController extends Controller
 
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password'         => ['required', 'confirmed', Password::defaults()],
+            'password' => ['required', 'string', 'regex:/^\d{6}$/', 'confirmed'],
+        ], [
+            'password.regex' => 'Password must be exactly 6 digits.',
         ]);
 
         $user->update([

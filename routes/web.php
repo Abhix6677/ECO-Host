@@ -201,21 +201,21 @@ Route::middleware('auth')->group(function () {
     Route::post('/support/tickets/{ticket}/close', [SupportController::class, 'close'])->name('support.tickets.close');
 
     // Email verification (required before the dashboard and everything below)
+    // CODE system: the user types the 6-digit code mailed to them on the
+    // standalone verify page. There is no signed verification link
+    // anywhere in this flow — the old GET /email/verify/{id}/{hash}
+    // route was removed with the link system.
     Route::get('/email/verify', function () {
         return view('auth.verify-email');
     })->name('verification.notice');
 
-    Route::get('/email/verify/{id}/{hash}', function (\Illuminate\Foundation\Auth\EmailVerificationRequest $request) {
-        $request->fulfill();
+    Route::post('/email/verify', [\App\Http\Controllers\Auth\EmailVerificationCodeController::class, 'verify'])
+        ->middleware(['throttle:30,1'])
+        ->name('verification.verify');
 
-        return redirect()->route('dashboard')->with('success', 'Email verified successfully!');
-    })->middleware(['signed'])->name('verification.verify');
-
-    Route::post('/email/verification-notification', function (\Illuminate\Http\Request $request) {
-        $request->user()->sendEmailVerificationNotification();
-
-        return back()->with('success', 'Verification link sent!');
-    })->middleware(['throttle:6,1'])->name('verification.send');
+    Route::post('/email/verification-notification', [\App\Http\Controllers\Auth\EmailVerificationCodeController::class, 'resend'])
+        ->middleware(['throttle:6,1'])
+        ->name('verification.send');
 
     Route::middleware('verified')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

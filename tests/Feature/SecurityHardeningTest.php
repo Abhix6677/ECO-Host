@@ -42,8 +42,8 @@ class SecurityHardeningTest extends TestCase
             $this->post('/register', [
                 'name' => "User {$i}",
                 'email' => "user{$i}@ecohost.com",
-                'password' => 'password1234',
-                'password_confirmation' => 'password1234',
+                'password' => '123456', // 6-digit rule (§35)
+                'password_confirmation' => '123456',
             ]);
             $this->post('/logout');
         }
@@ -51,8 +51,8 @@ class SecurityHardeningTest extends TestCase
         $response = $this->post('/register', [
             'name' => 'User 3',
             'email' => 'user3@ecohost.com',
-            'password' => 'password1234',
-            'password_confirmation' => 'password1234',
+            'password' => '123456',
+            'password_confirmation' => '123456',
         ]);
         $response->assertStatus(429);
     }

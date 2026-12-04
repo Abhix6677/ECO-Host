@@ -66,8 +66,8 @@
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                         <i data-lucide="lock" class="w-4 h-4"></i>
                     </div>
-                    <input type="password" name="password" id="password" required
-                           placeholder="At least 12 characters"
+                    <input type="password" name="password" id="password" required maxlength="6" inputmode="numeric"
+                           placeholder="Exactly 6 digits"
                            class="w-full pl-9 pr-3.5 py-2 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[var(--eh-ink)] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[var(--eh-primary)] focus:ring-2 focus:ring-indigo-500/20 text-xs sm:text-sm font-semibold transition shadow-xs">
                 </div>
             </div>

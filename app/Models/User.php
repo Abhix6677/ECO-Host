@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Services\EmailVerificationCodeService;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -33,6 +34,23 @@ class User extends Authenticatable implements MustVerifyEmail
     public function websites()
     {
         return $this->hasMany(Website::class);
+    }
+
+    public function emailVerificationCodes()
+    {
+        return $this->hasMany(EmailVerificationCode::class);
+    }
+
+    /**
+     * Email verification is by 6-digit CODE, not a signed link.
+     * This overrides the framework's link notification: sending a
+     * verification notification now issues (and mails) a fresh code
+     * through EmailVerificationCodeService. The plain code is never
+     * stored — only its bcrypt hash.
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        app(EmailVerificationCodeService::class)->send($this);
     }
 
     public function deployments()

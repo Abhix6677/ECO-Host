@@ -22,30 +22,47 @@ class PhaseOneAuthAndDashboardTest extends TestCase
         $response = $this->post('/register', [
             'name' => 'Hostinger Admin',
             'email' => 'admin@ecohost.com',
-            'password' => 'password1234',
-            'password_confirmation' => 'password1234',
+            'password' => '123456',
+            'password_confirmation' => '123456',
         ]);
 
         $this->assertAuthenticated();
         // Registration stays open but the account is unverified until the
-        // email link is clicked (F14): the user lands on the notice page.
+        // 6-digit verification code is entered: the user lands on the notice page.
         $response->assertRedirect('/email/verify');
         $this->assertDatabaseHas('users', ['email' => 'admin@ecohost.com']);
         $this->assertNull(User::where('email', 'admin@ecohost.com')->first()->email_verified_at);
     }
 
-    public function test_registration_rejects_short_passwords(): void
+    /**
+     * Password rule (Aarush's decision, 2026-12-05, §35): exactly 6
+     * numeric digits. This REPLACES the old Phase 2 12-character
+     * minimum (F14) — the old test asserted rejection of an 11-char
+     * password; the new rule rejects anything that is not exactly
+     * 6 digits. A 6-digit password is accepted (see
+     * test_new_users_can_register).
+     */
+    public function test_registration_requires_exactly_6_digit_password(): void
     {
-        $response = $this->post('/register', [
-            'name' => 'Short Pass',
-            'email' => 'short@ecohost.com',
-            'password' => 'password123', // 11 chars — below the 12 minimum (F14)
-            'password_confirmation' => 'password123',
-        ]);
+        $rejected = [
+            'password123', // 11 chars, letters — was rejected by the old 12-min rule too
+            '12345',       // 5 digits — too short
+            '1234567',     // 7 digits — too long
+            'abc123',      // 6 chars but contains letters
+        ];
 
-        $response->assertSessionHasErrors('password');
-        $this->assertGuest();
-        $this->assertDatabaseMissing('users', ['email' => 'short@ecohost.com']);
+        foreach ($rejected as $i => $password) {
+            $response = $this->post('/register', [
+                'name' => "Bad Pass {$i}",
+                'email' => "badpass{$i}@ecohost.com",
+                'password' => $password,
+                'password_confirmation' => $password,
+            ]);
+
+            $response->assertSessionHasErrors('password');
+            $this->assertGuest();
+            $this->assertDatabaseMissing('users', ['email' => "badpass{$i}@ecohost.com"]);
+        }
     }
 
     public function test_unverified_users_are_redirected_to_email_verification(): void
