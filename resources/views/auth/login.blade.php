@@ -120,7 +120,7 @@
         <span>•</span>
         <span class="flex items-center gap-1.5">
             <i data-lucide="shield-check" class="w-3.5 h-3.5 text-indigo-500"></i>
-            <span>99.9% Uptime SLA</span>
+            <span>Live node status</span>
         </span>
     </div>
 </div>

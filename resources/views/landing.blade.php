@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>EcoHost — Fast, Affordable &amp; Reliable Web Hosting in India from ₹39/mo</title>
-    <meta name="description" content="Deploy and host your static websites in seconds. High-speed NVMe storage, 1-click ZIP deployment engine, automated Cloudflare Tunnels, free SSL, and 99.9% uptime SLA.">
+    <meta name="description" content="Deploy and host your static websites in seconds. High-speed NVMe storage, 1-click ZIP deployment engine, automated Cloudflare Tunnels, free SSL, and live node status.">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
@@ -235,7 +235,7 @@
                                 <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
                                     <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
                                 </span>
-                                <span>Free automatic SSL certificate &amp; 24/7 expert support</span>
+                                <span>Free automatic SSL certificate &amp; email support</span>
                             </li>
                         </ul>
 
@@ -255,7 +255,7 @@
 
                         <!-- Micro Guarantee Line -->
                         <p class="text-xs text-[var(--eh-text-subtle)] font-medium pt-1">
-                            Shared hosting from <strong class="text-[var(--eh-ink)] font-bold" x-text="formatPrice(39) + '/mo'">₹39/mo</strong> · No setup fees · Instant activation · 7-day money-back guarantee
+                            Shared hosting from <strong class="text-[var(--eh-ink)] font-bold" x-text="formatPrice(39) + '/mo'">₹39/mo</strong> · No setup fees · Activation after payment check · 7-day money-back guarantee
                         </p>
                     </div>
 
@@ -309,7 +309,7 @@
                                     <p class="text-indigo-400">$ ecohost deploy --source=website.zip</p>
                                     <p class="text-slate-400">✔ ZIP parsed (18 assets, 1.4 MB) in <span class="text-amber-300 font-bold">180ms</span></p>
                                     <p class="text-slate-400">✔ Anti-Zip Bomb check: <span class="text-emerald-400 font-bold">PASSED (Clean)</span></p>
-                                    <p class="text-slate-400">✔ Edge Node: <span class="text-indigo-300">cocalc-mumbai-primary</span></p>
+                                    <p class="text-slate-400">✔ Edge Node: <span class="text-indigo-300">leetcode</span></p>
                                     <p class="text-emerald-400 font-bold">🚀 Public URL: https://mysite.lvh.me (SSL Verified)</p>
                                 </div>
                             </div>
@@ -322,7 +322,7 @@
                                 </div>
                                 <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Uptime</span>
-                                    <span class="text-sm font-extrabold text-emerald-600 block mt-0.5">99.9% SLA</span>
+                                    <span class="text-sm font-extrabold text-emerald-600 block mt-0.5">Monitored</span>
                                 </div>
                                 <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">SSL Certificate</span>
@@ -440,7 +440,7 @@
                         Simple pricing, <span class="eh-gradient-text">no surprises</span>
                     </h2>
                     <p class="text-[var(--eh-text-muted)] text-base sm:text-lg">
-                        Every plan includes free automated SSL, weekly automated backups, 1-click ZIP deployment engine and 24/7 support.
+                        Every plan includes free SSL, daily automated backups, 1-click ZIP deployment and email support.
                     </p>
 
                     <!-- Interactive Billing Toggle Switch (Monthly vs Triennial/Annual with 20% discount) -->
@@ -508,7 +508,7 @@
                                 </li>
                                 <li class="flex items-center space-x-3">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 stroke-[3]"></i>
-                                    <span>Weekly Automated Backups</span>
+                                    <span>Daily automated backups</span>
                                 </li>
                                 <li class="flex items-center space-x-3">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 stroke-[3]"></i>
@@ -587,7 +587,7 @@
                                 </li>
                                 <li class="flex items-center space-x-3">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 stroke-[3]"></i>
-                                    <span>Weekly Automated Backups</span>
+                                    <span>Daily automated backups</span>
                                 </li>
                                 <li class="flex items-center space-x-3">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 stroke-[3]"></i>
@@ -661,7 +661,7 @@
                                 </li>
                                 <li class="flex items-center space-x-3">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 stroke-[3]"></i>
-                                    <span>Weekly Automated Backups</span>
+                                    <span>Daily automated backups</span>
                                 </li>
                                 <li class="flex items-center space-x-3">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 stroke-[3]"></i>
@@ -736,20 +736,20 @@
                         </p>
                     </div>
 
-                    <!-- Feature 2: 99.9% Uptime SLA -->
+                    <!-- Feature 2: Live node status -->
                     <div class="bg-white rounded-3xl p-8 border border-[var(--eh-card-border)] eh-card-shadow eh-card-hover space-y-4">
                         <div class="flex items-center justify-between">
                             <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
                                 <i data-lucide="shield-check" class="w-6 h-6"></i>
                             </div>
-                            <span class="font-heading font-black text-2xl text-emerald-600 bg-emerald-50 px-3 py-1 rounded-xl">99.9%</span>
+                            <span class="font-heading font-black text-2xl text-emerald-600 bg-emerald-50 px-3 py-1 rounded-xl">Live</span>
                         </div>
-                        <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)]">99.9% Uptime SLA</h3>
+                        <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)]">Live node status</h3>
                         <p class="text-sm text-[var(--eh-text-muted)] leading-relaxed">
-                            Redundant power, multi-provider network links, and automated heartbeat monitoring keep your websites live 24 hours a day, 365 days a year.
+                            Heartbeat monitoring on every node feeds the public status page, so you always see the real state of your sites.
                         </p>
                         <p class="text-xs font-bold text-emerald-600 flex items-center gap-1.5 pt-2">
-                            <i data-lucide="check" class="w-4 h-4"></i> Automatic CoCalc Node Failover
+                            <i data-lucide="check" class="w-4 h-4"></i> Automatic node failover
                         </p>
                     </div>
 
@@ -860,9 +860,9 @@
                         <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
                             <i data-lucide="cloud-download" class="w-6 h-6"></i>
                         </div>
-                        <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)]">Weekly Backup Facility</h3>
+                        <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)]">Daily backup facility</h3>
                         <p class="text-sm text-[var(--eh-text-muted)] leading-relaxed">
-                            Automatic weekly cloud backups of files, deployments, and databases, so nothing is ever one human mistake away from being gone forever.
+                            Automatic daily backups of files, deployments, and databases, so nothing is ever one human mistake away from being gone forever.
                         </p>
                     </div>
 
@@ -871,9 +871,9 @@
                         <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
                             <i data-lucide="activity" class="w-6 h-6"></i>
                         </div>
-                        <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)]">99.9% Uptime Guarantee</h3>
+                        <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)]">Live status, honestly measured</h3>
                         <p class="text-sm text-[var(--eh-text-muted)] leading-relaxed">
-                            Redundant systems and proactive heartbeat telemetry keep your site reachable. Downtime is actively measured and SLA-backed, not assumed.
+                            Heartbeat telemetry from every node feeds the public status page. Uptime is measured, not assumed.
                         </p>
                     </div>
 
@@ -923,10 +923,10 @@
                         Global Infrastructure
                     </span>
                     <h2 class="font-heading text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--eh-ink)] tracking-tight">
-                        Five locations, <span class="eh-gradient-text">one dashboard</span>
+                        One live network, <span class="eh-gradient-text">one dashboard</span>
                     </h2>
                     <p class="text-[var(--eh-text-muted)] text-base sm:text-lg">
-                        Hosting, cloud and VPS run from Mumbai for Indian traffic, with Toronto, London, Paris and Singapore available for global reach.
+                        Your sites run on our live node network — check the status page for the nodes online right now.
                     </p>
 
                     @include('partials.latency-tester')
@@ -944,7 +944,7 @@
                             <span>🇮🇳</span>
                             <span class="font-heading font-extrabold text-lg text-[var(--eh-ink)]">Mumbai</span>
                         </div>
-                        <p class="text-xs text-[var(--eh-text-muted)] mb-4">India · Local support, lowest latency in India</p>
+                        <p class="text-xs text-[var(--eh-text-muted)] mb-4">India · Live node — test latency above</p>
                         <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200/60 flex items-center justify-between">
                             <span class="text-xs font-bold text-emerald-800">Latency:</span>
                             <span class="font-mono text-xs font-bold text-emerald-700">Test above ↑</span>
@@ -960,7 +960,7 @@
                         <p class="text-xs text-[var(--eh-text-muted)] mb-4">Southeast Asia · Tier-3 network center</p>
                         <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                             <span class="text-xs font-bold text-slate-700">Latency:</span>
-                            <span class="font-mono text-xs font-bold text-indigo-600">Test above ↑</span>
+                            <span class="font-mono text-xs font-bold text-slate-400">Coming soon</span>
                         </div>
                     </div>
 
@@ -973,7 +973,7 @@
                         <p class="text-xs text-[var(--eh-text-muted)] mb-4">United Kingdom · Enterprise-grade network</p>
                         <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                             <span class="text-xs font-bold text-slate-700">Latency:</span>
-                            <span class="font-mono text-xs font-bold text-indigo-600">Test above ↑</span>
+                            <span class="font-mono text-xs font-bold text-slate-400">Coming soon</span>
                         </div>
                     </div>
 
@@ -986,7 +986,7 @@
                         <p class="text-xs text-[var(--eh-text-muted)] mb-4">France · Green-powered, GDPR ready</p>
                         <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                             <span class="text-xs font-bold text-slate-700">Latency:</span>
-                            <span class="font-mono text-xs font-bold text-indigo-600">Test above ↑</span>
+                            <span class="font-mono text-xs font-bold text-slate-400">Coming soon</span>
                         </div>
                     </div>
 
@@ -999,7 +999,7 @@
                         <p class="text-xs text-[var(--eh-text-muted)] mb-4">Canada · High throughput NVMe servers</p>
                         <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                             <span class="text-xs font-bold text-slate-700">Latency:</span>
-                            <span class="font-mono text-xs font-bold text-indigo-600">Test above ↑</span>
+                            <span class="font-mono text-xs font-bold text-slate-400">Coming soon</span>
                         </div>
                     </div>
 
@@ -1150,7 +1150,7 @@
                             <p class="text-emerald-400">✔ Compression ratio 1.2:1 (Safe)</p>
                             <p class="text-emerald-400">✔ Dangerous archive entries: None detected</p>
                             <p class="text-emerald-400">✔ Path traversal validation: 0 violations</p>
-                            <p class="text-indigo-300">✔ Auto-Failover Node Standby: Ready in Mumbai &amp; London</p>
+                            <p class="text-indigo-300">✔ Auto-Failover: standby nodes take over automatically</p>
                         </div>
                     </div>
 
@@ -1287,7 +1287,7 @@
                             </span>
                         </button>
                         <div x-show="faqOpen === 3" x-transition class="px-6 pb-6 text-sm text-[var(--eh-text-muted)] leading-relaxed border-t border-slate-100 pt-4">
-                            Our primary India infrastructure runs directly out of tier-4 data centers in Mumbai, ensuring low-latency access across India. Toronto, London, Paris and Singapore nodes are also available for global workloads and multi-region failover.
+                            Your sites run on EcoHost's live node network in India, with more regions coming. See the status page for the nodes online right now.
                         </div>
                     </div>
 
@@ -1408,8 +1408,8 @@
                         <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
                     </div>
                     <div>
-                        <p class="font-heading font-black text-white text-xl">99.9% Uptime</p>
-                        <p class="text-xs text-slate-400">Guaranteed SLA with multi-node redundancy</p>
+                        <p class="font-heading font-black text-white text-xl">Live status</p>
+                        <p class="text-xs text-slate-400">Real node status on the public status page</p>
                     </div>
                 </div>
 
@@ -1428,8 +1428,8 @@
                         <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
                     </div>
                     <div>
-                        <p class="font-heading font-black text-white text-xl">24/7 Support</p>
-                        <p class="text-xs text-slate-400">Dedicated engineers on email, day and night</p>
+                        <p class="font-heading font-black text-white text-xl">Email support</p>
+                        <p class="text-xs text-slate-400">Real engineers on email — no bots</p>
                     </div>
                 </div>
             </div>

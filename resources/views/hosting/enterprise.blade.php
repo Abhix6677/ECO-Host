@@ -119,7 +119,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center max-w-2xl mx-auto mb-12">
                     <h2 class="font-heading text-3xl sm:text-4xl font-black text-[var(--eh-ink)] tracking-tight">Pick your enterprise plan</h2>
-                    <p class="text-[var(--eh-text-muted)] mt-3">Every plan includes free SSL, 1-click ZIP deployment and 24/7 support. Pay monthly, or save up to 50% by paying triennially.</p>
+                    <p class="text-[var(--eh-text-muted)] mt-3">Every plan includes free SSL, 1-click ZIP deployment and email support. Pay monthly, or save up to 50% by paying triennially.</p>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">

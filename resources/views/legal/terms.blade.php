@@ -54,7 +54,7 @@
 
             <section class="space-y-2">
                 <h2 class="font-extrabold text-lg">6. Backups &amp; uptime</h2>
-                <p class="text-sm text-slate-600 leading-relaxed">Plans include weekly automated backups as described on the pricing page. Backups are a safety net, not a substitute for keeping your own copies — please keep your own backups of anything important. We target 99.9% uptime, but we do not guarantee uninterrupted service: nodes can fail, and maintenance windows may be required. Our liability for downtime is limited to the fees paid for the affected period.</p>
+                <p class="text-sm text-slate-600 leading-relaxed">Plans include daily automated backups as described on the pricing page. Backups are a safety net, not a substitute for keeping your own copies — please keep your own backups of anything important. We target 99.9% uptime, but we do not guarantee uninterrupted service: nodes can fail, and maintenance windows may be required. Our liability for downtime is limited to the fees paid for the affected period.</p>
             </section>
 
             <section class="space-y-2">

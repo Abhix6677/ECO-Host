@@ -55,7 +55,7 @@
         {{-- Business --}}
         <div x-show="rangeTab === 'business'" x-cloak class="max-w-3xl mx-auto text-center">
             <h3 class="font-heading text-2xl font-extrabold text-[var(--eh-ink)]">Business Hosting</h3>
-            <p class="text-[var(--eh-text-muted)] mt-2 leading-relaxed">More room and more resources for small business sites — weekly automated backups, free SSL, and the deploy engine included.</p>
+            <p class="text-[var(--eh-text-muted)] mt-2 leading-relaxed">More room and more resources for small business sites — daily automated backups, free SSL, and the deploy engine included.</p>
             <p class="font-heading text-xl font-black text-[var(--eh-ink)] mt-4">from {{ \App\Support\Currency::formatMonthly(39) }}</p>
             <a href="/hosting/business" class="inline-flex items-center gap-1.5 mt-4 px-5 py-2.5 bg-slate-900 hover:bg-[var(--eh-primary)] text-white font-bold text-sm rounded-xl transition">View Business plans <span>→</span></a>
         </div>
