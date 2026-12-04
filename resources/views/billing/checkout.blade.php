@@ -52,7 +52,7 @@
                     <label class="flex items-start gap-3 p-4 rounded-xl border {{ $cycle === 'triennial' ? 'border-[var(--eh-primary)] bg-indigo-50/40' : 'border-[var(--eh-card-border)]' }} cursor-pointer transition">
                         <input type="radio" name="billing_cycle" value="triennial" {{ $cycle === 'triennial' ? 'checked' : '' }} class="mt-1 accent-indigo-600">
                         <span class="flex-1">
-                            <span class="block font-bold text-sm text-[var(--eh-ink)]">Triennial — ₹{{ $plan['triennial_price'] }}/mo <span class="ml-1 px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-black uppercase">Save 20%</span></span>
+                            <span class="block font-bold text-sm text-[var(--eh-ink)]">Triennial — ₹{{ $plan['triennial_price'] }}/mo @if ($plan['triennial_price'] < $plan['price'])<span class="ml-1 px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-black uppercase">Save {{ (int) floor((1 - $plan['triennial_price'] / $plan['price']) * 100) }}%</span>@endif</span>
                             <span class="block text-xs text-[var(--eh-text-muted)] mt-0.5">Billed once for 36 months. @if ($plan['renewal_price']) Renews at ₹{{ $plan['renewal_price'] }}/mo. @endif Due today: <strong class="text-[var(--eh-ink)]">₹{{ number_format($plan['triennial_price'] * 36) }}</strong> upfront</span>
                         </span>
                     </label>
@@ -67,7 +67,11 @@
             <i data-lucide="info" class="w-5 h-5 text-[var(--eh-primary)] shrink-0 mt-0.5"></i>
             <p class="text-xs sm:text-sm text-[var(--eh-text-muted)] leading-relaxed">
                 <strong class="text-[var(--eh-ink)]">How payment works:</strong>
-                confirming creates your order and an unpaid invoice. EcoHost has no payment gateway yet, so the next page explains how to pay — and your service is activated only after an admin confirms the payment was received. Prices exclude applicable taxes. 7-day money-back guarantee.
+                @if ($razorpayConfigured)
+                    confirming creates your order and an unpaid invoice. The next page lets you pay online with Razorpay (UPI, cards, netbanking) — your service activates automatically once the payment is confirmed. Prices exclude applicable taxes. 7-day money-back guarantee.
+                @else
+                    confirming creates your order and an unpaid invoice. EcoHost has no payment gateway yet, so the next page explains how to pay — and your service is activated only after an admin confirms the payment was received. Prices exclude applicable taxes. 7-day money-back guarantee.
+                @endif
             </p>
         </div>
 

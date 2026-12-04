@@ -25,6 +25,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'api/*',
             'live/*',
+            // Razorpay calls this server-to-server with its own
+            // signature header; CSRF cannot apply. The controller
+            // rejects anything without a valid X-Razorpay-Signature.
+            'webhooks/razorpay',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Invoice;
 use App\Models\Order;
+use App\Services\RazorpayService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -69,6 +70,7 @@ class CheckoutController extends Controller
             'cycle' => $cycle,
             'amount' => $this->termAmount($plan, $cycle),
             'renewalAmount' => $this->renewalAmount($plan, $cycle),
+            'razorpayConfigured' => app(RazorpayService::class)->configured(),
         ]);
     }
 
@@ -124,9 +126,10 @@ class CheckoutController extends Controller
     /**
      * Payment-instructions page for an invoice.
      *
-     * There is no payment gateway yet, and no payment details are
-     * invented here: the page states clearly that payment details
-     * still have to be configured by the admin before launch.
+     * When Razorpay is configured the page offers a hosted payment
+     * link; otherwise it states honestly that payment details still
+     * have to be configured by the admin before launch — no payment
+     * details are ever invented here.
      */
     public function paymentInstructions(Invoice $invoice)
     {
@@ -136,6 +139,10 @@ class CheckoutController extends Controller
             abort(403);
         }
 
-        return view('billing.payment-instructions', compact('invoice', 'order'));
+        return view('billing.payment-instructions', [
+            'invoice' => $invoice,
+            'order' => $order,
+            'razorpayConfigured' => app(RazorpayService::class)->configured(),
+        ]);
     }
 }

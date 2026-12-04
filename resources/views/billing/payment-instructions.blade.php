@@ -41,6 +41,28 @@
         </dl>
     </div>
 
+    @if ($razorpayConfigured && ! $invoice->isPaid())
+        <div class="rounded-2xl border-2 border-indigo-300 bg-indigo-50 p-5 sm:p-6">
+            <div class="flex items-start gap-3">
+                <i data-lucide="credit-card" class="w-6 h-6 text-indigo-600 shrink-0 mt-0.5"></i>
+                <div class="flex-1">
+                    <h3 class="font-heading font-black text-base text-indigo-950">Pay online with Razorpay</h3>
+                    <p class="text-sm text-indigo-900 leading-relaxed mt-2">
+                        You will be taken to Razorpay's secure payment page for invoice <strong>{{ $invoice->number }}</strong> — <strong>₹{{ $invoice->amount }}</strong>.
+                        UPI, cards and netbanking are accepted. No card or bank details are entered on EcoHost.
+                        Your service activates automatically once the payment is confirmed.
+                    </p>
+                    <form method="POST" action="{{ route('billing.razorpay.link', $invoice) }}" class="mt-4">
+                        @csrf
+                        <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl shadow-sm transition">Pay ₹{{ $invoice->amount }} with Razorpay</button>
+                    </form>
+                    <p class="text-xs text-indigo-800 leading-relaxed mt-3">
+                        Prefer to pay another way? Contact support with your invoice number — an admin will confirm the payment and activate your service.
+                    </p>
+                </div>
+            </div>
+        </div>
+    @elseif (! $invoice->isPaid())
     <div class="rounded-2xl border-2 border-amber-300 bg-amber-50 p-5 sm:p-6">
         <div class="flex items-start gap-3">
             <i data-lucide="alert-triangle" class="w-6 h-6 text-amber-600 shrink-0 mt-0.5"></i>
@@ -57,6 +79,7 @@
             </div>
         </div>
     </div>
+    @endif
 
     <div class="bg-white border border-[var(--eh-card-border)] rounded-2xl p-5 sm:p-6 eh-card-shadow">
         <h3 class="text-sm font-heading font-black text-[var(--eh-ink)] mb-4">What happens next</h3>
@@ -67,11 +90,19 @@
             </li>
             <li class="flex items-start gap-3">
                 <span class="w-6 h-6 rounded-full bg-indigo-50 border border-indigo-100 text-[var(--eh-primary)] font-black text-xs flex items-center justify-center shrink-0">2</span>
-                <span><strong class="text-[var(--eh-ink)]">Pay once details are published.</strong> The official UPI/bank details will be shown on this page by the admin before launch.</span>
+                @if ($razorpayConfigured)
+                    <span><strong class="text-[var(--eh-ink)]">Pay online.</strong> Use the Razorpay button above — UPI, cards and netbanking are accepted on Razorpay's secure page.</span>
+                @else
+                    <span><strong class="text-[var(--eh-ink)]">Pay once details are published.</strong> The official UPI/bank details will be shown on this page by the admin before launch.</span>
+                @endif
             </li>
             <li class="flex items-start gap-3">
                 <span class="w-6 h-6 rounded-full bg-indigo-50 border border-indigo-100 text-[var(--eh-primary)] font-black text-xs flex items-center justify-center shrink-0">3</span>
-                <span><strong class="text-[var(--eh-ink)]">Admin confirms payment.</strong> An admin marks the invoice paid — that is the only way your service becomes Active.</span>
+                @if ($razorpayConfigured)
+                    <span><strong class="text-[var(--eh-ink)]">Payment confirmed.</strong> Your service activates automatically once Razorpay confirms the payment; if you pay another way, an admin marks the invoice paid.</span>
+                @else
+                    <span><strong class="text-[var(--eh-ink)]">Admin confirms payment.</strong> An admin marks the invoice paid — that is the only way your service becomes Active.</span>
+                @endif
             </li>
         </ol>
     </div>

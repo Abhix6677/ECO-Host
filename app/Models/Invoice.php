@@ -16,6 +16,8 @@ class Invoice extends Model
         'status',
         'due_date',
         'paid_at',
+        'payment_reference',
+        'razorpay_link_id',
     ];
 
     protected $casts = [

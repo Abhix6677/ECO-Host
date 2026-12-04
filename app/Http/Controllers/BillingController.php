@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Invoice;
 use App\Models\Order;
+use App\Services\BillingService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
@@ -79,39 +80,19 @@ class BillingController extends Controller
     /**
      * Admin-only: confirm a real payment was received and activate the order.
      *
-     * This is the ONLY way an order becomes active. There is no button
-     * anywhere that fakes a successful payment and no payment gateway
-     * is involved: the admin records that money actually arrived.
+     * One of the two activation paths (the other is a signature-verified
+     * Razorpay payment via RazorpayController). Both funnel through
+     * BillingService::markInvoicePaid so they can never drift apart.
+     * There is no button anywhere that fakes a successful payment: the
+     * admin records that money actually arrived.
      */
-    public function markPaid(Invoice $invoice)
+    public function markPaid(Invoice $invoice, BillingService $billing)
     {
         if ($invoice->isPaid()) {
             return back()->with('error', 'Invoice '.$invoice->number.' is already paid.');
         }
 
-        $order = $invoice->order;
-
-        $invoice->update([
-            'status' => Invoice::STATUS_PAID,
-            'paid_at' => now(),
-        ]);
-
-        $termMonths = $order->termMonths();
-
-        // A first payment starts the term now; a renewal extends the
-        // current term if it is still running, otherwise starts now.
-        $startsAt = $order->starts_at ?? now();
-        $base = ($order->isActive() && $order->ends_at && $order->ends_at->isFuture())
-            ? $order->ends_at
-            : now();
-        $endsAt = (clone $base)->addMonths($termMonths);
-
-        $order->update([
-            'status' => Order::STATUS_ACTIVE,
-            'starts_at' => $startsAt,
-            'ends_at' => $endsAt,
-            'renews_at' => $endsAt,
-        ]);
+        $billing->markInvoicePaid($invoice);
 
         return redirect()
             ->route('billing.invoices.show', $invoice)
