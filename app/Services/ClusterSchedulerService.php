@@ -392,8 +392,14 @@ class ClusterSchedulerService
 
     /**
      * Executes a single task on a selected node via HTTP API.
+     *
+     * Returns an array on success; on failure it returns the JobTask
+     * from handleTaskFailureAndRetry() (re-queued on an alternate node
+     * or marked failed) — the union return type is deliberate. A
+     * previous version declared only `array` here, so EVERY task
+     * failure crashed with a TypeError instead of failing over.
      */
-    public function executeTaskOnNode(JobTask $task, Node $node): array
+    public function executeTaskOnNode(JobTask $task, Node $node): array|JobTask
     {
         $task->update([
             'status' => JobTask::STATUS_RUNNING,
@@ -582,6 +588,97 @@ class ClusterSchedulerService
 
             Log::info("DistributedJob {$job->job_uuid} finished with status: {$overallStatus} ({$completed}/{$total} successful)");
         }
+    }
+
+    /**
+     * R7 — the queued-task consumer.
+     *
+     * Before this existed, NOTHING re-executed a QUEUED JobTask:
+     * planAndScheduleJob()'s user-branch creates the job and its tasks
+     * as QUEUED and returns, and handleTaskFailureAndRetry() re-queues
+     * a failed task onto an alternate node and returns. Those tasks
+     * sat QUEUED forever and checkAndAggregateJobCompletion() never
+     * finished their jobs (it only counts completed/failed tasks).
+     *
+     * This consumer closes that loop. Run it every minute from the
+     * scheduler (ecohost:consume-queued-tasks): it picks the oldest
+     * QUEUED tasks, (re-)assigns a usable node when the task has none
+     * or its node went unusable, executes via executeTaskOnNode(), and
+     * marks the parent job RUNNING when its first task starts. Tasks
+     * with no usable node anywhere are left QUEUED and counted, never
+     * failed — the cluster may gain a node later.
+     *
+     * $minAgeSeconds keeps the consumer from racing a dispatch that
+     * has only just created its tasks. $limit bounds one run.
+     *
+     * @return array{processed: int, executed: int, failed: int, requeued: int, skipped_no_node: int}
+     */
+    public function consumeQueuedTasks(int $limit = 10, int $minAgeSeconds = 30): array
+    {
+        $counts = [
+            'processed' => 0,
+            'executed' => 0,
+            'failed' => 0,
+            'requeued' => 0,
+            'skipped_no_node' => 0,
+        ];
+
+        $tasks = JobTask::where('status', JobTask::STATUS_QUEUED)
+            ->where('created_at', '<=', now()->subSeconds($minAgeSeconds))
+            ->orderBy('created_at')
+            ->limit($limit)
+            ->get();
+
+        foreach ($tasks as $task) {
+            $counts['processed']++;
+
+            // Another consumer run (or a dispatch) may have picked
+            // this task up since the query ran — re-check first.
+            $task->refresh();
+            if ($task->status !== JobTask::STATUS_QUEUED) {
+                continue;
+            }
+
+            $job = $task->job;
+
+            $node = $task->node_id ? Node::find($task->node_id) : null;
+            if (! $node || ! $node->isUsableForJobs()) {
+                $workload = [
+                    'required_ram_mb' => $job?->required_ram_mb ?: 256,
+                    'required_cpu' => $job?->required_cpu ?: 1.0,
+                    'target_os' => $job?->target_os,
+                    'target_tags' => $job?->target_tags,
+                    'required_runtime' => ($job?->payload_type === 'python') ? 'python' : 'shell',
+                ];
+                $node = $this->selectOptimalNode($workload);
+                if ($node) {
+                    $task->update(['node_id' => $node->id]);
+                }
+            }
+
+            if (! $node || ! $node->isUsableForJobs()) {
+                $counts['skipped_no_node']++;
+                continue;
+            }
+
+            if ($job && $job->status === DistributedJob::STATUS_QUEUED) {
+                $job->update([
+                    'status' => DistributedJob::STATUS_RUNNING,
+                    'started_at' => now(),
+                ]);
+            }
+
+            $this->executeTaskOnNode($task, $node);
+
+            $task->refresh();
+            match ($task->status) {
+                JobTask::STATUS_COMPLETED => $counts['executed']++,
+                JobTask::STATUS_FAILED => $counts['failed']++,
+                default => $counts['requeued']++,
+            };
+        }
+
+        return $counts;
     }
 
     /**
