@@ -52,6 +52,9 @@ class EmailVerificationCodeController extends Controller
 
         return match ($result['status']) {
             'sent' => back()->with('success', 'A new verification code has been sent to your email.'),
+            'send_failed' => back()->withErrors([
+                'code' => 'We could not send your verification code right now. Please try again in a little while.',
+            ]),
             'cooldown' => back()->withErrors([
                 'code' => 'Please wait '.$result['wait_seconds'].' seconds before requesting a new code.',
             ]),

@@ -39,6 +39,12 @@
             </div>
         @endif
 
+        @if (session('warning'))
+            <div class="mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold">
+                {{ session('warning') }}
+            </div>
+        @endif
+
         @if ($errors->has('code'))
             <div class="mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
                 {{ $errors->first('code') }}
