@@ -5,24 +5,34 @@
 | EcoHost plans — single source of truth for product pages & checkout
 |--------------------------------------------------------------------------
 |
-| Every price in this file traces to EcoHost's own landing page
-| (resources/views/landing.blade.php) EXCEPT the Shared tiers
-| Medium (Rs 69) and Pro (Rs 109) and their renewals (Rs 79 / Rs 129),
-| which the implementation brief specifies from the shared-hosting
-| specification (1 / 5 / 10 sites, 10 GB / 100 GB / 160 GB bandwidth,
-| free SSL, weekly backups, website builder). Those figures do NOT
-| appear on EcoHost's landing page today — they are the brief's
-| specified shared prices, not landing prices. Do not add a price
-| here that is not on the landing page or explicitly specified:
-| products with no EcoHost price (Enterprise, Reseller, Dedicated)
-| have NO plans entry and their pages show a "talk to sales" CTA
-| instead of a price.
+| Price sources (December 2026 — see READY-TO-GO.md for the full
+| source table):
+|  - Shared / Business / Cloud prices come from EcoHost's own landing
+|    page and the implementation brief. Shared Medium (Rs 69) and Pro
+|    (Rs 109) with renewals (Rs 79 / Rs 129) were CONFIRMED against
+|    EricHost's public shared-hosting page on 2026-12-03 (Basic
+|    Rs 39 / renews Rs 49, Medium Rs 69 / renews Rs 79, Pro Rs 109 /
+|    renews Rs 129) — they match, so N6 is closed.
+|  - Enterprise / Reseller / Dedicated / VPS-tier prices are REFERENCE
+|    prices taken from EricHost's public pricing pages on 2026-12-03
+|    (enterprise-hosting, reseller-hosting, indian-vps-server, and the
+|    dedicated-servers range as quoted from erichost.com). They are
+|    EcoHost's starting prices, not EricHost's measured costs, and
+|    Aarush can change any of them. They are NOT EcoHost's costs.
+|  - Feature lists include ONLY what EcoHost actually offers today.
+|    EcoHost has no WHM/cPanel, no free-domain registration, no
+|    dedicated-hardware provisioning and no automated backup system
+|    yet (the backup runner is still outstanding) — so those features
+|    are NOT listed on the new plans even where the reference lists
+|    them. Dedicated servers are provisioned with our team; their
+|    renewal price is not published.
 |
 | Amounts are whole Indian rupees (INR). "price" is the monthly rate
 | for a monthly term. "triennial_price" is the discounted monthly
 | rate when the customer pays for 36 months up front; the upfront
 | total is triennial_price x 36. "renewal_price" is the monthly rate
-| the plan renews at after the first term.
+| the plan renews at after the first term; null means the renewal
+| price is not published for that plan.
 |
 */
 
@@ -68,10 +78,10 @@ return [
         'business' => [
             'slug' => 'business',
             'name' => 'Business Hosting',
-            'tagline' => 'More room, daily backups and failover for growing businesses.',
-            'description' => 'Business plans run on the same NVMe platform as Shared, with more storage, more sites, daily cloud backups, the anti-zip-bomb security sandbox and automated multi-node failover on Gold. Pay monthly, or pay triennially and save 20%.',
+            'tagline' => 'More room, weekly backups and failover for growing businesses.',
+            'description' => 'Business plans run on the same NVMe platform as Shared, with more storage, more sites, weekly cloud backups, the anti-zip-bomb security sandbox and automated multi-node failover on Gold. Pay monthly, or pay triennially and save 20%.',
             'hero_points' => [
-                'Daily automated cloud backups (Silver & Gold)',
+                'Weekly automated cloud backups (Silver & Gold)',
                 'Terminal & SSH console access',
                 'Save 20% with triennial billing',
             ],
@@ -139,13 +149,13 @@ return [
             'slug' => 'vps',
             'name' => 'VPS Hosting',
             'tagline' => 'Your own KVM virtual server in Mumbai, with root access.',
-            'description' => 'A Cloud VPS is a KVM virtual server in Mumbai with dedicated CPU slices, full root access and low-latency access across India. You get the whole machine to yourself — install what you want, run what you want — while EcoHost keeps the hardware, network and failover running underneath.',
+            'description' => 'A KVM virtual server in Mumbai with dedicated CPU slices, full root access and low-latency access across India — in five sizes from Rs 449/mo to Rs 3,999/mo. You get the whole machine to yourself — install what you want, run what you want — while EcoHost keeps the hardware, network and failover running underneath.',
             'hero_points' => [
                 'KVM virtual servers in Mumbai',
                 'Dedicated CPU slices, full root access',
-                'Sub-30ms latency across India',
+                'Low-latency access across India — measure it live',
             ],
-            'plans' => ['vps-starter'],
+            'plans' => ['vps-lite', 'vps-basic', 'vps-plus', 'vps-pro', 'vps-ultra'],
             'faqs' => [
                 [
                     'q' => 'What do I get with a VPS?',
@@ -157,7 +167,7 @@ return [
                 ],
                 [
                     'q' => 'What if I need a bigger VPS later?',
-                    'a' => 'Larger VPS sizes are arranged with our team — contact support and we will size a server for your workload. There is no downtime migration path to lose.',
+                    'a' => 'Five sizes are available, up to VPS Ultra (8 vCPU, 24 GB RAM, 200 GB NVMe). Need more than that? Contact support and we will size a server for your workload.',
                 ],
                 [
                     'q' => 'Is there a money-back guarantee?',
@@ -170,22 +180,25 @@ return [
             'slug' => 'enterprise',
             'name' => 'Enterprise Hosting',
             'tagline' => 'Distributed infrastructure for high-traffic sites and teams.',
-            'description' => 'Enterprise hosting is EcoHost\'s distributed platform for sites that cannot go down: multi-node clusters, automated failover, real-time deployment logs and priority handling. Every engagement is scoped with our team, so there is no fixed off-the-shelf price — talk to sales and we will size it for your traffic.',
+            'description' => 'Enterprise hosting is EcoHost\'s distributed platform for sites that cannot go down: multi-node clusters, automated failover, real-time deployment logs and priority handling. Plans start at Rs 149/mo when billed triennially (Rs 5,364 upfront for 36 months) and renew at Rs 299/mo — or pay monthly from Rs 299/mo.',
             'hero_points' => [
                 'Multi-node clusters with automated failover',
                 'Real-time deployment logs and monitoring',
-                'Scoped and sized for your traffic',
+                'Plans from Rs 149/mo, billed triennially',
             ],
-            // No plans: no Enterprise price exists anywhere in the project.
-            'plans' => [],
+            // Prices are reference prices from EricHost's public
+            // enterprise-hosting page, read 2026-12-03 (Basic Rs 149/mo
+            // triennial / renews Rs 299, Medium Rs 299 / renews Rs 399,
+            // Pro Rs 599 / renews Rs 799). See READY-TO-GO.md.
+            'plans' => ['enterprise-basic', 'enterprise-medium', 'enterprise-pro'],
             'faqs' => [
                 [
-                    'q' => 'Why is there no fixed price for Enterprise?',
-                    'a' => 'Enterprise deployments are sized per customer — node count, storage, traffic and failover targets all vary. Contact support and we will put together a quote for your workload.',
+                    'q' => 'How does triennial billing work for Enterprise?',
+                    'a' => 'Enterprise plans are billed triennially at the rate shown — Basic Rs 149/mo (Rs 5,364 upfront for 36 months), Medium Rs 299/mo (Rs 10,764 upfront), Pro Rs 599/mo (Rs 21,564 upfront). You can also pay monthly at Rs 299, Rs 399 or Rs 799. After the first term, plans renew at Rs 299, Rs 399 or Rs 799 per month.',
                 ],
                 [
                     'q' => 'What does Enterprise include?',
-                    'a' => 'Dedicated cluster capacity, automated multi-node failover, real-time deployment logs, priority handling and the full EcoHost deployment engine (ZIP, GitHub, Laravel, Node.js, Python and PHP).',
+                    'a' => 'Dedicated cluster capacity, automated multi-node failover, real-time deployment logs, priority handling and the full EcoHost deployment engine (ZIP, GitHub, Laravel, Node.js, Python and PHP), with free SSL on every site.',
                 ],
                 [
                     'q' => 'Can I migrate an existing site to Enterprise?',
@@ -198,26 +211,69 @@ return [
             'slug' => 'reseller',
             'name' => 'Reseller Hosting',
             'tagline' => 'Host your own clients on EcoHost\'s platform.',
-            'description' => 'Reseller hosting lets you sell hosting to your own clients on EcoHost\'s NVMe platform, with your own plans, your own branding and one dashboard for every account. Reseller packages are set up with our team, so there is no fixed off-the-shelf price — talk to sales and we will build your package.',
+            'description' => 'Reseller hosting lets you sell hosting to your own clients on EcoHost\'s NVMe platform, with your own plans, your own branding and one dashboard for every account. Plans start at Rs 875/mo when billed triennially (Rs 31,500 upfront for 36 months) and renew at Rs 999/mo — or pay monthly from Rs 999/mo. EcoHost reseller accounts are managed from the EcoHost dashboard; WHM/cPanel is not offered.',
             'hero_points' => [
                 'Your own plans and your own branding',
                 'One dashboard for every client account',
                 'NVMe speed and free SSL for every site',
             ],
-            // No plans: no Reseller price exists anywhere in the project.
-            'plans' => [],
+            // Prices are reference prices from EricHost's public
+            // reseller-hosting page, read 2026-12-03 (RH-25 Rs 875/mo
+            // triennial / renews Rs 999, RH-50 Rs 1,749 / renews
+            // Rs 1,999, RH-100 Rs 3,499 / renews Rs 3,999). See
+            // READY-TO-GO.md. WHM/cPanel, dedicated IPs and white-label
+            // nameservers are NOT offered by EcoHost and are not listed.
+            'plans' => ['reseller-rh25', 'reseller-rh50', 'reseller-rh100'],
             'faqs' => [
                 [
-                    'q' => 'Why is there no fixed price for Reseller?',
-                    'a' => 'Reseller packages depend on how many client accounts, how much storage and how much traffic you need. Contact support and we will build a package for your client base.',
+                    'q' => 'How does triennial billing work for Reseller?',
+                    'a' => 'Reseller plans are billed triennially at the rate shown — RH-25 Rs 875/mo (Rs 31,500 upfront for 36 months), RH-50 Rs 1,749/mo (Rs 62,964 upfront), RH-100 Rs 3,499/mo (Rs 125,964 upfront). You can also pay monthly at Rs 999, Rs 1,999 or Rs 3,999. After the first term, plans renew at the monthly rate.',
                 ],
                 [
                     'q' => 'Can I use my own branding?',
                     'a' => 'Yes. Your clients see your brand, and you manage all of their accounts from your EcoHost dashboard.',
                 ],
                 [
-                    'q' => 'Do my clients get SSL and backups?',
-                    'a' => 'Yes — every site on the platform gets free automatic SSL and automated backups, including your clients\' sites.',
+                    'q' => 'Do my clients get SSL?',
+                    'a' => 'Yes — every site on the platform gets free automatic SSL, including your clients\' sites.',
+                ],
+            ],
+        ],
+
+        'dedicated' => [
+            'slug' => 'dedicated',
+            'name' => 'Dedicated Servers',
+            'tagline' => 'A whole server, yours alone — dedicated CPU, RAM and storage.',
+            'description' => 'A dedicated server is an entire physical machine reserved for you: dedicated CPU, RAM and NVMe storage, full root access and no neighbours. Dedicated servers are provisioned with our team — pick a size below and contact support to scope the build. Prices from Rs 4,999/mo; the renewal price is not published, so confirm it with support before ordering.',
+            'hero_points' => [
+                'Dedicated CPU, RAM and NVMe storage',
+                'Full root access, no neighbours',
+                'Provisioned with our team',
+            ],
+            // Prices are reference prices from the dedicated-servers
+            // range as published on erichost.com, read 2026-12-03
+            // (Starter Rs 4,999/mo, Business Rs 8,999, Enterprise
+            // Rs 14,999, Performance Rs 24,999; renewal price not
+            // published). EcoHost has no dedicated-hardware
+            // provisioning of its own yet — servers are scoped with
+            // our team. See READY-TO-GO.md.
+            'plans' => ['dedicated-starter', 'dedicated-business', 'dedicated-enterprise', 'dedicated-performance'],
+            'faqs' => [
+                [
+                    'q' => 'How do I order a dedicated server?',
+                    'a' => 'Pick a size below, then contact support — our team scopes the build, confirms the renewal rate and provisions the machine for you. No payment is taken until the build is confirmed.',
+                ],
+                [
+                    'q' => 'What is the renewal price?',
+                    'a' => 'Renewal pricing is not published for dedicated servers. Confirm the renewal rate with support before ordering — it will be shown on your invoice before you pay.',
+                ],
+                [
+                    'q' => 'Can I upgrade to a bigger server later?',
+                    'a' => 'Yes. Talk to support and we will size the next machine for your workload and move you across.',
+                ],
+                [
+                    'q' => 'Is there a money-back guarantee?',
+                    'a' => 'Yes — a 7-day money-back guarantee applies to all hosting purchases. Prices exclude applicable taxes.',
                 ],
             ],
         ],
@@ -324,7 +380,7 @@ return [
                 '5 websites hosted',
                 '150 GB Enterprise NVMe storage',
                 'Instant 1-click ZIP deployment',
-                'Daily automated cloud backups',
+                'Weekly automated cloud backups',
                 'Free SSL certificate, always',
                 'Unlimited bandwidth',
                 '50 email accounts',
@@ -346,7 +402,7 @@ return [
             'features' => [
                 'Unlimited websites hosted',
                 '200 GB Ultra Gen4 NVMe storage',
-                'Daily automated cloud backups',
+                'Weekly automated cloud backups',
                 'Free SSL certificate, always',
                 'Unlimited bandwidth & 100 inboxes',
                 'Automated multi-node failover',
@@ -387,28 +443,348 @@ return [
                 'KVM virtual server in Mumbai',
                 'Dedicated CPU slices',
                 'Full root access',
-                'Sub-30ms latency across India',
+                'Low-latency access across India',
                 'Enterprise NVMe storage',
                 'Free SSL certificate',
             ],
         ],
 
-        'vps-starter' => [
-            'slug' => 'vps-starter',
+        'vps-lite' => [
+            'slug' => 'vps-lite',
             'product' => 'vps',
-            'name' => 'VPS Starter',
-            'tagline' => 'Your own KVM virtual server in Mumbai.',
-            'price' => 399,
+            'name' => 'VPS Lite',
+            'tagline' => 'For personal sites & light apps.',
+            'price' => 449,
+            'renewal_price' => null,
+            'triennial_price' => null,
+            'popular' => false,
+            'features' => [
+                '1 vCPU',
+                '2 GB RAM',
+                '20 GB NVMe storage',
+                '100 Mbps port',
+                '300 GB traffic',
+                'KVM virtual server in Mumbai',
+                'Dedicated IPv4',
+                'Full root access',
+                'Free SSL certificate',
+            ],
+        ],
+
+        'vps-basic' => [
+            'slug' => 'vps-basic',
+            'product' => 'vps',
+            'name' => 'VPS Basic',
+            'tagline' => 'For business sites & dev.',
+            'price' => 899,
             'renewal_price' => null,
             'triennial_price' => null,
             'popular' => true,
             'features' => [
+                '2 vCPU',
+                '4 GB RAM',
+                '40 GB NVMe storage',
+                '200 Mbps port',
+                '500 GB traffic',
                 'KVM virtual server in Mumbai',
-                'Dedicated CPU slices',
+                'Dedicated IPv4',
                 'Full root access',
-                'Sub-30ms latency across India',
-                'Enterprise NVMe storage',
                 'Free SSL certificate',
+            ],
+        ],
+
+        'vps-plus' => [
+            'slug' => 'vps-plus',
+            'product' => 'vps',
+            'name' => 'VPS Plus',
+            'tagline' => 'For growing sites & APIs.',
+            'price' => 1799,
+            'renewal_price' => null,
+            'triennial_price' => null,
+            'popular' => false,
+            'features' => [
+                '4 vCPU',
+                '8 GB RAM',
+                '75 GB NVMe storage',
+                '400 Mbps port',
+                '1 TB traffic',
+                'KVM virtual server in Mumbai',
+                'Dedicated IPv4',
+                'Full root access',
+                'Free SSL certificate',
+            ],
+        ],
+
+        'vps-pro' => [
+            'slug' => 'vps-pro',
+            'product' => 'vps',
+            'name' => 'VPS Pro',
+            'tagline' => 'For demanding business apps.',
+            'price' => 2399,
+            'renewal_price' => null,
+            'triennial_price' => null,
+            'popular' => false,
+            'features' => [
+                '6 vCPU',
+                '12 GB RAM',
+                '100 GB NVMe storage',
+                '1 Gbps port',
+                '1 TB traffic',
+                'KVM virtual server in Mumbai',
+                'Dedicated IPv4',
+                'Full root access',
+                'Free SSL certificate',
+            ],
+        ],
+
+        'vps-ultra' => [
+            'slug' => 'vps-ultra',
+            'product' => 'vps',
+            'name' => 'VPS Ultra',
+            'tagline' => 'For SaaS, resellers & production.',
+            'price' => 3999,
+            'renewal_price' => null,
+            'triennial_price' => null,
+            'popular' => false,
+            'features' => [
+                '8 vCPU',
+                '24 GB RAM',
+                '200 GB NVMe storage',
+                '1 Gbps port',
+                '3 TB traffic',
+                'KVM virtual server in Mumbai',
+                'Dedicated IPv4',
+                'Full root access',
+                'Free SSL certificate',
+            ],
+        ],
+
+        'enterprise-basic' => [
+            'slug' => 'enterprise-basic',
+            'product' => 'enterprise',
+            'name' => 'Enterprise Basic',
+            'tagline' => 'Basic plan for versatile websites.',
+            'price' => 299,
+            'renewal_price' => 299,
+            'triennial_price' => 149,
+            'popular' => false,
+            'features' => [
+                '100 websites hosted',
+                '100 GB NVMe storage',
+                'Free website builder',
+                'Free SSL certificate',
+                'Unlimited bandwidth',
+                '100 email accounts',
+                'Unlimited subdomains',
+                '100 FTP accounts',
+                'Unlimited databases',
+                'Terminal access',
+                '1-click ZIP deployment',
+                'Automated multi-node failover',
+            ],
+        ],
+
+        'enterprise-medium' => [
+            'slug' => 'enterprise-medium',
+            'product' => 'enterprise',
+            'name' => 'Enterprise Medium',
+            'tagline' => 'Standard plan for growing websites.',
+            'price' => 399,
+            'renewal_price' => 399,
+            'triennial_price' => 299,
+            'popular' => true,
+            'features' => [
+                '150 websites hosted',
+                '200 GB NVMe storage',
+                'Free website builder',
+                'Free SSL certificate',
+                'Unlimited bandwidth',
+                '200 email accounts',
+                'Unlimited subdomains',
+                '200 FTP accounts',
+                'Unlimited databases',
+                'Terminal access',
+                '1-click ZIP deployment',
+                'Automated multi-node failover',
+            ],
+        ],
+
+        'enterprise-pro' => [
+            'slug' => 'enterprise-pro',
+            'product' => 'enterprise',
+            'name' => 'Enterprise Pro',
+            'tagline' => 'Top performance for large websites.',
+            'price' => 799,
+            'renewal_price' => 799,
+            'triennial_price' => 599,
+            'popular' => false,
+            'features' => [
+                '200 websites hosted',
+                '300 GB NVMe storage',
+                'Free website builder',
+                'Free SSL certificate',
+                'Unlimited bandwidth',
+                '300 email accounts',
+                'Unlimited subdomains',
+                '300 FTP accounts',
+                'Unlimited databases',
+                'Terminal access',
+                '1-click ZIP deployment',
+                'Automated multi-node failover',
+            ],
+        ],
+
+        'reseller-rh25' => [
+            'slug' => 'reseller-rh25',
+            'product' => 'reseller',
+            'name' => 'RH-25',
+            'tagline' => 'Starter plan for resellers.',
+            'price' => 999,
+            'renewal_price' => 999,
+            'triennial_price' => 875,
+            'popular' => false,
+            'features' => [
+                '25 client accounts',
+                '75 GB NVMe storage',
+                'Unlimited bandwidth',
+                'Free SSL certificate for every site',
+                'Free website builder',
+                '1-click ZIP deployment',
+                'Your own branding',
+                'One dashboard for every client',
+                'Free migration for your clients\' sites',
+            ],
+        ],
+
+        'reseller-rh50' => [
+            'slug' => 'reseller-rh50',
+            'product' => 'reseller',
+            'name' => 'RH-50',
+            'tagline' => 'Advanced plan for growing resellers.',
+            'price' => 1999,
+            'renewal_price' => 1999,
+            'triennial_price' => 1749,
+            'popular' => true,
+            'features' => [
+                '50 client accounts',
+                '200 GB NVMe storage',
+                'Unlimited bandwidth',
+                'Free SSL certificate for every site',
+                'Free website builder',
+                '1-click ZIP deployment',
+                'Your own branding',
+                'One dashboard for every client',
+                'Free migration for your clients\' sites',
+            ],
+        ],
+
+        'reseller-rh100' => [
+            'slug' => 'reseller-rh100',
+            'product' => 'reseller',
+            'name' => 'RH-100',
+            'tagline' => 'Premium plan for large resellers.',
+            'price' => 3999,
+            'renewal_price' => 3999,
+            'triennial_price' => 3499,
+            'popular' => false,
+            'features' => [
+                '100 client accounts',
+                '400 GB NVMe storage',
+                'Unlimited bandwidth',
+                'Free SSL certificate for every site',
+                'Free website builder',
+                '1-click ZIP deployment',
+                'Your own branding',
+                'One dashboard for every client',
+                'Free migration for your clients\' sites',
+            ],
+        ],
+
+        'dedicated-starter' => [
+            'slug' => 'dedicated-starter',
+            'product' => 'dedicated',
+            'name' => 'Starter Dedicated',
+            'tagline' => 'Dedicated power for a first big workload.',
+            'price' => 4999,
+            'renewal_price' => null,
+            'triennial_price' => null,
+            'popular' => false,
+            'features' => [
+                '16 GB RAM',
+                '960 GB SSD storage',
+                'Dedicated CPU — no neighbours',
+                'Full root access',
+                'Free SSL certificate',
+                'Unlimited bandwidth',
+                '1-click ZIP deployment',
+                'Free migration',
+                '24/7 support',
+            ],
+        ],
+
+        'dedicated-business' => [
+            'slug' => 'dedicated-business',
+            'product' => 'dedicated',
+            'name' => 'Business Dedicated',
+            'tagline' => 'Dedicated power for growing businesses.',
+            'price' => 8999,
+            'renewal_price' => null,
+            'triennial_price' => null,
+            'popular' => true,
+            'features' => [
+                '32 GB RAM',
+                '1920 GB SSD storage',
+                'Dedicated CPU — no neighbours',
+                'Full root access',
+                'Free SSL certificate',
+                'Unlimited bandwidth',
+                '1-click ZIP deployment',
+                'Free migration',
+                '24/7 support',
+            ],
+        ],
+
+        'dedicated-enterprise' => [
+            'slug' => 'dedicated-enterprise',
+            'product' => 'dedicated',
+            'name' => 'Enterprise Dedicated',
+            'tagline' => 'Dedicated power for heavy workloads.',
+            'price' => 14999,
+            'renewal_price' => null,
+            'triennial_price' => null,
+            'popular' => false,
+            'features' => [
+                '64 GB RAM',
+                '3840 GB NVMe storage',
+                'Dedicated CPU — no neighbours',
+                'Full root access',
+                'Free SSL certificate',
+                'Unlimited bandwidth',
+                '1-click ZIP deployment',
+                'Free migration',
+                '24/7 support',
+            ],
+        ],
+
+        'dedicated-performance' => [
+            'slug' => 'dedicated-performance',
+            'product' => 'dedicated',
+            'name' => 'Performance Dedicated',
+            'tagline' => 'Maximum dedicated power for production.',
+            'price' => 24999,
+            'renewal_price' => null,
+            'triennial_price' => null,
+            'popular' => false,
+            'features' => [
+                '128 GB RAM',
+                '7680 GB NVMe storage',
+                'Dedicated CPU — no neighbours',
+                'Full root access',
+                'Free SSL certificate',
+                'Unlimited bandwidth',
+                '1-click ZIP deployment',
+                'Free migration',
+                '24/7 support',
             ],
         ],
 

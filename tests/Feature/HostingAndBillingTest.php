@@ -18,9 +18,10 @@ class HostingAndBillingTest extends TestCase
             '/hosting/shared' => ['Shared Hosting', 'Basic', '₹39'],
             '/hosting/business' => ['Business Hosting', 'Business Bronze', '₹249'],
             '/hosting/cloud' => ['Cloud Hosting', 'Cloud VPS', '₹399'],
-            '/hosting/vps' => ['VPS Hosting', 'VPS Starter', '₹399'],
-            '/hosting/enterprise' => ['Enterprise Hosting', 'Talk to sales'],
-            '/hosting/reseller' => ['Reseller Hosting', 'Talk to sales'],
+            '/hosting/vps' => ['VPS Hosting', '₹449'],
+            '/hosting/enterprise' => ['Enterprise Hosting', '₹149', 'renews at ₹299/mo'],
+            '/hosting/reseller' => ['Reseller Hosting', '₹875', 'renews at ₹999/mo'],
+            '/hosting/dedicated' => ['Dedicated', '₹4,999', 'Talk to sales'],
         ];
 
         foreach ($pages as $url => $needles) {
@@ -32,12 +33,14 @@ class HostingAndBillingTest extends TestCase
         }
     }
 
-    public function test_enterprise_and_reseller_pages_show_no_price(): void
+    public function test_enterprise_reseller_and_dedicated_pages_show_reference_prices(): void
     {
-        // No Enterprise / Reseller price exists anywhere in the project,
-        // so these pages must not show any rupee amount at all.
-        $this->get('/hosting/enterprise')->assertStatus(200)->assertDontSee('₹');
-        $this->get('/hosting/reseller')->assertStatus(200)->assertDontSee('₹');
+        // Prices are EcoHost's starting prices, set from EricHost's
+        // public pricing (see config/plans.php header) — Aarush can
+        // change any of them. The pages must show them, not hide them.
+        $this->get('/hosting/enterprise')->assertStatus(200)->assertSee('₹149')->assertSee('renews at ₹299/mo');
+        $this->get('/hosting/reseller')->assertStatus(200)->assertSee('₹875')->assertSee('renews at ₹999/mo');
+        $this->get('/hosting/dedicated')->assertStatus(200)->assertSee('₹4,999')->assertSee('Talk to sales');
     }
 
     public function test_shared_page_shows_renewal_prices(): void

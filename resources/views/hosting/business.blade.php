@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Business Hosting — Bronze ₹39, Silver ₹99, Gold ₹249 — EcoHost</title>
-    <meta name="description" content="Business hosting on Enterprise Gen4 NVMe with daily backups, terminal access and failover. Bronze ₹39, Silver ₹99, Gold ₹249 per month.">
+    <meta name="description" content="Business hosting on Enterprise Gen4 NVMe with weekly backups, terminal access and failover. Bronze ₹39, Silver ₹99, Gold ₹249 per month.">
 
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
@@ -63,6 +63,7 @@
                 <a href="{{ route('hosting.vps') }}" class="hover:text-[var(--eh-primary)] transition">VPS</a>
                 <a href="{{ route('hosting.enterprise') }}" class="hover:text-[var(--eh-primary)] transition">Enterprise</a>
                 <a href="{{ route('hosting.reseller') }}" class="hover:text-[var(--eh-primary)] transition">Reseller</a>
+                <a href=\"{{ route('hosting.dedicated') }}\" class=\"hover:text-[var(--eh-primary)] transition\">Dedicated</a>
             </nav>
             <div class="flex items-center space-x-3">
                 @auth
@@ -82,7 +83,8 @@
             <a href="{{ route('hosting.cloud') }}" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50">Cloud Hosting</a>
             <a href="{{ route('hosting.vps') }}" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50">VPS Hosting</a>
             <a href="{{ route('hosting.enterprise') }}" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50">Enterprise Hosting</a>
-            <a href="{{ route('hosting.reseller') }}" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700">Reseller Hosting</a>
+            <a href=\"{{ route('hosting.reseller') }}\" @click=\"mobileMenuOpen = false\" class=\"block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50\">Reseller Hosting</a>
+            <a href=\"{{ route('hosting.dedicated') }}\" @click=\"mobileMenuOpen = false\" class=\"block py-2 text-sm font-semibold text-slate-700\">Dedicated Servers</a>
         </div>
     </header>
 
@@ -95,7 +97,7 @@
                         <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70"></span>
                         <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
                     </span>
-                    <span>Business Hosting · Daily Backups · Save 20% Triennial</span>
+                    <span>Business Hosting · Weekly Backups · Save 20% Triennial</span>
                 </span>
                 <h1 class="font-heading text-4xl sm:text-5xl font-black text-[var(--eh-ink)] tracking-tight mt-6">
                     Business hosting that <span class="eh-gradient-text">grows with you</span>
@@ -170,8 +172,8 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div class="bg-white rounded-3xl p-7 border border-[var(--eh-card-border)] eh-card-shadow">
                         <div class="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center mb-5"><i data-lucide="cloud" class="w-6 h-6"></i></div>
-                        <h3 class="font-heading font-extrabold text-lg text-[var(--eh-ink)] mb-2">Daily cloud backups</h3>
-                        <p class="text-sm text-[var(--eh-text-muted)] leading-relaxed">Silver and Gold back up your files, deployments and databases to the cloud every day — so a bad deploy or a bad day never costs you your site.</p>
+                        <h3 class="font-heading font-extrabold text-lg text-[var(--eh-ink)] mb-2">Weekly cloud backups</h3>
+                        <p class="text-sm text-[var(--eh-text-muted)] leading-relaxed">Silver and Gold back up your files, deployments and databases to the cloud every week — so a bad deploy or a bad day never costs you your site.</p>
                     </div>
                     <div class="bg-white rounded-3xl p-7 border border-[var(--eh-card-border)] eh-card-shadow">
                         <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center mb-5"><i data-lucide="git-branch" class="w-6 h-6"></i></div>

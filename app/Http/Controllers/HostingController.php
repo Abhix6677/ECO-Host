@@ -53,4 +53,9 @@ class HostingController extends Controller
     {
         return $this->showProduct('reseller', 'reseller');
     }
+
+    public function dedicated()
+    {
+        return $this->showProduct('dedicated', 'dedicated');
+    }
 }

@@ -2,8 +2,8 @@
     Currency selector (INR / USD). Posts to CurrencyController@set, which
     stores the choice in the session. Prices are stored in INR and
     converted for DISPLAY only via App\Support\Currency — the USD rate
-    is indicative (config('currency.usd_inr_rate'), default 88) and is
-    labelled as such below; it is not a billing rate.
+    is fetched live (cached 6h) with the static config rate as fallback
+    and is labelled indicative below; it is not a billing rate.
 --}}
 <form method="POST" action="{{ route('currency.set') }}" class="inline-flex items-center">
     @csrf

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Reseller Hosting — EcoHost</title>
-    <meta name="description" content="Reseller hosting on EcoHost's NVMe platform: your own plans, your own branding, one dashboard for every client account. Priced for your client base.">
+    <meta name="description" content="Reseller hosting on EcoHost's NVMe platform: your own plans, your own branding, one dashboard for every client account. Plans from ₹875/mo.">
 
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
@@ -63,6 +63,7 @@
                 <a href="{{ route('hosting.vps') }}" class="hover:text-[var(--eh-primary)] transition">VPS</a>
                 <a href="{{ route('hosting.enterprise') }}" class="hover:text-[var(--eh-primary)] transition">Enterprise</a>
                 <a href="{{ route('hosting.reseller') }}" class="hover:text-[var(--eh-primary)] transition">Reseller</a>
+                <a href=\"{{ route('hosting.dedicated') }}\" class=\"hover:text-[var(--eh-primary)] transition\">Dedicated</a>
             </nav>
             <div class="flex items-center space-x-3">
                 @auth
@@ -82,7 +83,8 @@
             <a href="{{ route('hosting.cloud') }}" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50">Cloud Hosting</a>
             <a href="{{ route('hosting.vps') }}" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50">VPS Hosting</a>
             <a href="{{ route('hosting.enterprise') }}" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50">Enterprise Hosting</a>
-            <a href="{{ route('hosting.reseller') }}" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700">Reseller Hosting</a>
+            <a href=\"{{ route('hosting.reseller') }}\" @click=\"mobileMenuOpen = false\" class=\"block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50\">Reseller Hosting</a>
+            <a href=\"{{ route('hosting.dedicated') }}\" @click=\"mobileMenuOpen = false\" class=\"block py-2 text-sm font-semibold text-slate-700\">Dedicated Servers</a>
         </div>
     </header>
 
@@ -108,55 +110,57 @@
                         </span>
                     @endforeach
                 </div>
-                <p class="text-sm font-semibold text-[var(--eh-text-muted)] mt-6">Tailored pricing · Your own branding · 7-day money-back guarantee</p>
+                <p class="text-sm font-semibold text-[var(--eh-text-muted)] mt-6">Plans from <strong class="text-[var(--eh-ink)]">₹875/mo</strong> · Your own branding · 7-day money-back guarantee</p>
             </div>
         </section>
 
-        {{-- Talk to sales (no fixed price) --}}
+        {{-- Plans --}}
         <section id="plans" class="py-16 lg:py-20">
-            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                <h2 class="font-heading text-3xl sm:text-4xl font-black text-[var(--eh-ink)] tracking-tight">No fixed price — priced for your workload</h2>
-                <p class="text-[var(--eh-text-muted)] mt-4 leading-relaxed">Reseller packages depend on how many client accounts, how much storage and how much traffic you need. Tell us about your client base and we will build a package for it.</p>
-                <div class="bg-white rounded-3xl p-8 border border-[var(--eh-card-border)] eh-card-shadow text-left mt-10">
-                    <h3 class="font-heading font-extrabold text-xl text-[var(--eh-ink)] mb-5">What is included</h3>
-                    <ul class="space-y-3.5 text-sm text-[var(--eh-text)] font-medium">
-                        <li class="flex items-start space-x-3">
-                            <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 stroke-[3] mt-0.5"></i>
-                            <span>Your own plans and your own branding</span>
-                        </li>
-                        <li class="flex items-start space-x-3">
-                            <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 stroke-[3] mt-0.5"></i>
-                            <span>One dashboard for every client account</span>
-                        </li>
-                        <li class="flex items-start space-x-3">
-                            <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 stroke-[3] mt-0.5"></i>
-                            <span>NVMe speed and free SSL for every site</span>
-                        </li>
-                        <li class="flex items-start space-x-3">
-                            <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 stroke-[3] mt-0.5"></i>
-                            <span>Automated backups on every account</span>
-                        </li>
-                        <li class="flex items-start space-x-3">
-                            <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 stroke-[3] mt-0.5"></i>
-                            <span>1-click ZIP deployment and GitHub sync</span>
-                        </li>
-                        <li class="flex items-start space-x-3">
-                            <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 stroke-[3] mt-0.5"></i>
-                            <span>Free migration for your clients' sites</span>
-                        </li>
-                    </ul>
-                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8">
-                        <a href="mailto:support@ecohost.in"
-                           class="w-full sm:w-auto px-7 py-3.5 bg-gradient-to-r from-[var(--eh-primary)] to-[var(--eh-primary-2)] text-white font-extrabold rounded-xl text-sm transition-all text-center shadow-lg shadow-indigo-600/30">
-                            Talk to sales
-                        </a>
-                        <a href="{ route('hosting.shared') }"
-                           class="w-full sm:w-auto px-7 py-3.5 bg-white border border-[var(--eh-card-border)] text-[var(--eh-ink)] font-bold rounded-xl text-sm transition-all text-center">
-                            See shared plans
-                        </a>
-                    </div>
-                    <p class="text-xs text-[var(--eh-text-subtle)] text-center mt-5">No payment is taken on this page. We will send a quote and set up your package together.</p>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <h2 class="font-heading text-3xl sm:text-4xl font-black text-[var(--eh-ink)] tracking-tight">Pick your reseller plan</h2>
+                    <p class="text-[var(--eh-text-muted)] mt-3">Every plan includes free SSL for every client site, 1-click ZIP deployment and 24/7 support. Pay monthly, or save up to 12% by paying triennially.</p>
                 </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+                    @foreach ($plans as $plan)
+                        <div class="bg-white rounded-3xl p-8 border {{ $plan['popular'] ? 'border-2 border-[var(--eh-primary)] relative lg:-translate-y-3' : 'border-[var(--eh-card-border)]' }} eh-card-shadow eh-card-hover flex flex-col justify-between">
+                            @if ($plan['popular'])
+                                <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-[var(--eh-primary)] to-[var(--eh-primary-2)] text-white text-xs font-black uppercase tracking-wider px-4 py-1 rounded-full shadow-lg whitespace-nowrap">Most Popular Choice</div>
+                            @endif
+                            <div>
+                                <div class="flex items-center justify-between mb-4 {{ $plan['popular'] ? 'mt-2' : '' }}">
+                                    <h3 class="font-heading font-extrabold text-2xl text-[var(--eh-ink)]">{{ $plan['name'] }}</h3>
+                                    <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">{{ $product['name'] }}</span>
+                                </div>
+                                <p class="text-sm text-[var(--eh-text-muted)] mb-6">{{ $plan['tagline'] }}</p>
+                                <div class="mb-6">
+                                    <div class="flex items-baseline space-x-1">
+                                        <span class="font-heading text-5xl font-black text-[var(--eh-ink)]">₹{{ $plan['triennial_price'] ?? $plan['price'] }}</span>
+                                        <span class="text-sm font-semibold text-[var(--eh-text-muted)]">/mo</span>
+                                    </div>
+                                    <p class="text-xs text-[var(--eh-text-subtle)] mt-2">billed triennially · renews at ₹{{ $plan['renewal_price'] }}/mo</p>
+                                    <p class="text-xs text-emerald-700 font-bold mt-1">or ₹{{ $plan['price'] }}/mo billed monthly — save {{ (int) floor((1 - $plan['triennial_price'] / $plan['price']) * 100) }}% triennially (₹{{ number_format($plan['triennial_price'] * 36) }} upfront)</p>
+                                </div>
+                                <a href="{{ route('checkout.show', $plan['slug']) }}"
+                                   class="w-full py-3.5 px-4 {{ $plan['popular'] ? 'bg-gradient-to-r from-[var(--eh-primary)] to-[var(--eh-primary-2)] text-white font-extrabold shadow-lg shadow-indigo-600/30' : 'bg-slate-900 text-white font-bold' }} hover:bg-[var(--eh-primary)] rounded-xl text-sm transition-all text-center block shadow-sm">
+                                    Get started
+                                </a>
+                                <ul class="space-y-3.5 text-sm text-[var(--eh-text)] font-medium mt-8 border-t border-[var(--eh-rule)] pt-6">
+                                    @foreach ($plan['features'] as $feature)
+                                        <li class="flex items-start space-x-3">
+                                            <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 stroke-[3] mt-0.5"></i>
+                                            <span>{{ $feature }}</span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-[var(--eh-rule)] text-center text-xs text-[var(--eh-text-subtle)]">7-day money-back guarantee</div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <p class="text-center text-xs text-[var(--eh-text-muted)] mt-12 font-medium">Prices exclude applicable taxes. 7-day money-back guarantee on all hosting purchases.</p>
             </div>
         </section>
 
@@ -207,8 +211,8 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="rounded-3xl bg-gradient-to-r from-[var(--eh-primary)] to-[var(--eh-primary-2)] px-6 py-12 sm:px-12 text-center text-white eh-card-shadow">
                     <h2 class="font-heading text-3xl sm:text-4xl font-black tracking-tight">Start selling hosting under your brand</h2>
-                    <p class="text-indigo-100 mt-3 max-w-xl mx-auto">Tell us about your client base and we will build your reseller package. Free migration, 7-day money-back guarantee.</p>
-                    <a href="mailto:support@ecohost.in" class="inline-block mt-7 px-7 py-3.5 bg-white text-[var(--eh-primary)] font-extrabold text-sm rounded-xl shadow-lg transition transform active:scale-95">Talk to sales</a>
+                    <p class="text-indigo-100 mt-3 max-w-xl mx-auto">Plans from ₹875/mo when billed triennially. Free migration, 7-day money-back guarantee.</p>
+                    <a href="#plans" class="inline-block mt-7 px-7 py-3.5 bg-white text-[var(--eh-primary)] font-extrabold text-sm rounded-xl shadow-lg transition transform active:scale-95">See plans from ₹875/mo</a>
                 </div>
             </div>
         </section>

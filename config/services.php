@@ -45,6 +45,18 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
+    'razorpay' => [
+        // Razorpay checkout (payment links + webhook). Leave empty
+        // until Aarush creates keys in the Razorpay dashboard; with
+        // no keys the payment page shows an honest "not configured"
+        // state and checkout stays manual (admin confirms payment).
+        // Never commit real keys here. Webhook secret is set on the
+        // Razorpay webhook itself (dashboard > Settings > Webhooks).
+        'key_id' => env('RAZORPAY_KEY_ID'),
+        'key_secret' => env('RAZORPAY_KEY_SECRET'),
+        'webhook_secret' => env('RAZORPAY_WEBHOOK_SECRET'),
+    ],
+
     'cocalc' => [
         // NOTE: the cluster shared secret lives ONLY in config/ecohost.php
         // ('cluster_token', from COCALC_SECRET_KEY) with no default value.

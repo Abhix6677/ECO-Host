@@ -1,10 +1,11 @@
 {{--
     Hosting-range tabs (Shared / Business / Cloud / VPS / Enterprise /
-    Reseller). Each tab links to its real product page under /hosting/*
-    (built by W2). Prices are shown only where the homepage already
-    publishes them (Shared / Business from ₹39, VPS from ₹399) and are
-    rendered through App\Support\Currency so the currency selector
-    converts them; Enterprise and Reseller show no invented price.
+    Reseller / Dedicated). Each tab links to its real product page under
+    /hosting/* (built by W2). Prices are shown only where the homepage
+    already publishes them (Shared / Business from ₹39, VPS from ₹449,
+    Enterprise from ₹149, Reseller from ₹875, Dedicated from ₹4,999)
+    and are rendered through App\Support\Currency so the currency
+    selector converts them.
 --}}
 <section class="py-20 lg:py-28 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" x-data="{ rangeTab: 'shared' }">
@@ -30,6 +31,7 @@
                     ['slug' => 'vps', 'label' => 'VPS'],
                     ['slug' => 'enterprise', 'label' => 'Enterprise'],
                     ['slug' => 'reseller', 'label' => 'Reseller'],
+                    ['slug' => 'dedicated', 'label' => 'Dedicated'],
                 ];
             @endphp
             @foreach ($ranges as $range)
@@ -70,7 +72,7 @@
         <div x-show="rangeTab === 'vps'" x-cloak class="max-w-3xl mx-auto text-center">
             <h3 class="font-heading text-2xl font-extrabold text-[var(--eh-ink)]">VPS Hosting</h3>
             <p class="text-[var(--eh-text-muted)] mt-2 leading-relaxed">KVM virtual servers in Mumbai with dedicated CPU slices, full root access, and low-latency access across India.</p>
-            <p class="font-heading text-xl font-black text-[var(--eh-ink)] mt-4">from {{ \App\Support\Currency::formatMonthly(399) }}</p>
+            <p class="font-heading text-xl font-black text-[var(--eh-ink)] mt-4">from {{ \App\Support\Currency::formatMonthly(449) }}</p>
             <a href="/hosting/vps" class="inline-flex items-center gap-1.5 mt-4 px-5 py-2.5 bg-slate-900 hover:bg-[var(--eh-primary)] text-white font-bold text-sm rounded-xl transition">View VPS plans <span>→</span></a>
         </div>
 
@@ -78,7 +80,7 @@
         <div x-show="rangeTab === 'enterprise'" x-cloak class="max-w-3xl mx-auto text-center">
             <h3 class="font-heading text-2xl font-extrabold text-[var(--eh-ink)]">Enterprise Hosting</h3>
             <p class="text-[var(--eh-text-muted)] mt-2 leading-relaxed">Dedicated capacity on the EcoHost cluster for high-traffic sites and teams — with failover, a web terminal, and priority support handling.</p>
-            <p class="font-heading text-xl font-black text-[var(--eh-ink)] mt-4">Custom pricing</p>
+            <p class="font-heading text-xl font-black text-[var(--eh-ink)] mt-4">from {{ \App\Support\Currency::formatMonthly(149) }}</p>
             <a href="/hosting/enterprise" class="inline-flex items-center gap-1.5 mt-4 px-5 py-2.5 bg-slate-900 hover:bg-[var(--eh-primary)] text-white font-bold text-sm rounded-xl transition">View Enterprise plans <span>→</span></a>
         </div>
 
@@ -86,8 +88,16 @@
         <div x-show="rangeTab === 'reseller'" x-cloak class="max-w-3xl mx-auto text-center">
             <h3 class="font-heading text-2xl font-extrabold text-[var(--eh-ink)]">Reseller Hosting</h3>
             <p class="text-[var(--eh-text-muted)] mt-2 leading-relaxed">Host your own customers' websites on EcoHost — one dashboard, separate sites, and the same ZIP deploy engine for each one.</p>
-            <p class="font-heading text-xl font-black text-[var(--eh-ink)] mt-4">Reseller plans</p>
+            <p class="font-heading text-xl font-black text-[var(--eh-ink)] mt-4">from {{ \App\Support\Currency::formatMonthly(875) }}</p>
             <a href="/hosting/reseller" class="inline-flex items-center gap-1.5 mt-4 px-5 py-2.5 bg-slate-900 hover:bg-[var(--eh-primary)] text-white font-bold text-sm rounded-xl transition">View Reseller plans <span>→</span></a>
+        </div>
+
+        {{-- Dedicated --}}
+        <div x-show="rangeTab === 'dedicated'" x-cloak class="max-w-3xl mx-auto text-center">
+            <h3 class="font-heading text-2xl font-extrabold text-[var(--eh-ink)]">Dedicated Servers</h3>
+            <p class="text-[var(--eh-text-muted)] mt-2 leading-relaxed">A whole physical machine, yours alone — dedicated CPU, RAM and NVMe storage with full root access and no neighbours.</p>
+            <p class="font-heading text-xl font-black text-[var(--eh-ink)] mt-4">from {{ \App\Support\Currency::formatMonthly(4999) }}</p>
+            <a href="/hosting/dedicated" class="inline-flex items-center gap-1.5 mt-4 px-5 py-2.5 bg-slate-900 hover:bg-[var(--eh-primary)] text-white font-bold text-sm rounded-xl transition">View Dedicated servers <span>→</span></a>
         </div>
     </div>
 </section>

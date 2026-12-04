@@ -19,6 +19,7 @@ use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\HostingController;
 use App\Http\Controllers\KnowledgeBaseController;
 use App\Http\Controllers\LatencyController;
+use App\Http\Controllers\RazorpayController;
 use App\Http\Controllers\StatusController;
 use App\Http\Controllers\SupportController;
 use App\Services\IngressRoutingService;
@@ -76,6 +77,7 @@ Route::get('/hosting/cloud', [HostingController::class, 'cloud'])->name('hosting
 Route::get('/hosting/vps', [HostingController::class, 'vps'])->name('hosting.vps');
 Route::get('/hosting/enterprise', [HostingController::class, 'enterprise'])->name('hosting.enterprise');
 Route::get('/hosting/reseller', [HostingController::class, 'reseller'])->name('hosting.reseller');
+Route::get('/hosting/dedicated', [HostingController::class, 'dedicated'])->name('hosting.dedicated');
 
 Route::get('/support/contact', [SupportController::class, 'contact'])->name('support.contact');
 Route::get('/support/kb', [KnowledgeBaseController::class, 'index'])->name('kb.index');
@@ -285,5 +287,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/billing/invoices', [BillingController::class, 'invoices'])->name('billing.invoices');
     Route::get('/billing/invoices/{invoice}', [BillingController::class, 'showInvoice'])->name('billing.invoices.show');
     Route::post('/billing/orders/{order}/renew', [BillingController::class, 'renew'])->name('billing.orders.renew');
+
+    // Razorpay checkout: hosted payment link + return callback.
+    Route::post('/billing/invoices/{invoice}/razorpay/link', [RazorpayController::class, 'createLink'])->name('billing.razorpay.link');
+    Route::get('/billing/razorpay/callback', [RazorpayController::class, 'callback'])->name('billing.razorpay.callback');
     });
 });
+
+// Razorpay webhook — outside the auth group, no CSRF (signature is the
+// auth; see bootstrap/app.php exclusions). Throttled so a misbehaving
+// caller cannot hammer it.
+Route::post('/webhooks/razorpay', [RazorpayController::class, 'webhook'])
+    ->middleware('throttle:30,1')
+    ->name('webhooks.razorpay');

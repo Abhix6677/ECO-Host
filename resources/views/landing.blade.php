@@ -110,10 +110,10 @@
 
             <!-- Brand Logo -->
             <a href="/" class="flex items-center space-x-2.5 group">
-                <div class="w-9 h-9 rounded-full overflow-hidden shadow-sm shadow-indigo-500/25 group-hover:scale-105 transition-transform duration-200">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-full overflow-hidden shadow-sm shadow-indigo-500/25 group-hover:scale-105 transition-transform duration-200">
                     <img src="{{ asset('favicon.svg') }}" alt="EcoHost Logo" class="w-full h-full object-contain">
                 </div>
-                <span class="font-heading font-black text-2xl tracking-tight text-[var(--eh-ink)]">
+                <span class="font-heading font-black text-xl sm:text-2xl tracking-tight text-[var(--eh-ink)] whitespace-nowrap">
                     Eco<span class="text-[var(--eh-primary)]">Host</span>
                 </span>
             </a>
@@ -131,7 +131,7 @@
             <!-- Right Controls: Currency + Auth -->
             <div class="flex items-center space-x-3 sm:space-x-4">
 
-                @include('partials.currency-selector')
+                <div class="hidden min-[560px]:block shrink-0">@include('partials.currency-selector')</div>
 
                 @auth
                     <a href="{{ route('dashboard') }}"
@@ -140,11 +140,11 @@
                         <span>Console</span>
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="text-sm font-semibold text-slate-700 hover:text-[var(--eh-primary)] px-2.5 py-1.5 transition">
+                    <a href="{{ route('login') }}" class="hidden sm:block text-sm font-semibold text-slate-700 hover:text-[var(--eh-primary)] px-2.5 py-1.5 transition whitespace-nowrap">
                         Sign In
                     </a>
                     <a href="{{ route('register') }}"
-                       class="px-4 py-2 bg-[var(--eh-primary)] hover:bg-[var(--eh-primary-dark)] text-white font-bold text-sm rounded-xl shadow-sm shadow-indigo-600/20 transition flex items-center space-x-1.5">
+                       class="px-3 py-2 sm:px-4 bg-[var(--eh-primary)] hover:bg-[var(--eh-primary-dark)] text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm shadow-indigo-600/20 transition flex items-center space-x-1.5 whitespace-nowrap shrink-0">
                         <span>Get Started</span>
                         <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                     </a>
@@ -401,7 +401,7 @@
                         <div class="border-t border-slate-100 pt-4 flex items-center justify-between">
                             <div>
                                 <span class="text-xs text-[var(--eh-text-subtle)] font-medium block">from</span>
-                                <span class="font-heading text-xl font-black text-[var(--eh-ink)]" x-text="formatPrice(399) + '/mo'">₹399/mo</span>
+                                <span class="font-heading text-xl font-black text-[var(--eh-ink)]" x-text="formatPrice(449) + '/mo'">₹449/mo</span>
                             </div>
                             <a href="/hosting/vps" class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-[var(--eh-primary)] hover:text-white text-slate-700 flex items-center justify-center transition">
                                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -1462,10 +1462,8 @@
                     <h4 class="font-bold text-white mb-4 uppercase tracking-wider text-xs">Servers &amp; Cloud</h4>
                     <ul class="space-y-2.5 text-xs">
                         <li><a href="/hosting/vps" class="hover:text-white transition">VPS Server</a></li>
-                        <li><a href="/hosting/vps-india" class="hover:text-white transition">Indian VPS Server</a></li>
-                        <li><a href="/hosting/managed-vps" class="hover:text-white transition">Managed VPS</a></li>
+                        <li><a href="/hosting/vps" class="hover:text-white transition">Indian VPS Server</a></li>
                         <li><a href="/hosting/dedicated" class="hover:text-white transition">Dedicated Server</a></li>
-                        <li><a href="/hosting/managed" class="hover:text-white transition">Managed Server Services</a></li>
                         <li><a href="{{ route('websites.create') }}" class="hover:text-white transition">1-Click ZIP Engine</a></li>
                     </ul>
                 </div>

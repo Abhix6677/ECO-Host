@@ -63,6 +63,7 @@
                 <a href="{{ route('hosting.vps') }}" class="hover:text-[var(--eh-primary)] transition">VPS</a>
                 <a href="{{ route('hosting.enterprise') }}" class="hover:text-[var(--eh-primary)] transition">Enterprise</a>
                 <a href="{{ route('hosting.reseller') }}" class="hover:text-[var(--eh-primary)] transition">Reseller</a>
+                <a href=\"{{ route('hosting.dedicated') }}\" class=\"hover:text-[var(--eh-primary)] transition\">Dedicated</a>
             </nav>
             <div class="flex items-center space-x-3">
                 @auth
@@ -82,7 +83,8 @@
             <a href="{{ route('hosting.cloud') }}" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50">Cloud Hosting</a>
             <a href="{{ route('hosting.vps') }}" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50">VPS Hosting</a>
             <a href="{{ route('hosting.enterprise') }}" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50">Enterprise Hosting</a>
-            <a href="{{ route('hosting.reseller') }}" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700">Reseller Hosting</a>
+            <a href=\"{{ route('hosting.reseller') }}\" @click=\"mobileMenuOpen = false\" class=\"block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50\">Reseller Hosting</a>
+            <a href=\"{{ route('hosting.dedicated') }}\" @click=\"mobileMenuOpen = false\" class=\"block py-2 text-sm font-semibold text-slate-700\">Dedicated Servers</a>
         </div>
     </header>
 

@@ -4,7 +4,7 @@
     claims a human is online, never shows an "Online" badge, and never
     fakes replies. Support answers tickets by email.
 --}}
-<div x-data="{ supportWidgetOpen: false }" class="fixed bottom-5 right-5 z-50">
+<div x-data="{ supportWidgetOpen: false }" class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50">
     {{-- Floating button --}}
     <button type="button"
             @click="supportWidgetOpen = !supportWidgetOpen"

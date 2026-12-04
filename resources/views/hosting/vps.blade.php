@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>VPS Hosting from ₹399/mo — EcoHost</title>
-    <meta name="description" content="KVM virtual servers in Mumbai with dedicated CPU slices, full root access and low-latency access across India. VPS from ₹399/mo.">
+    <title>VPS Hosting from ₹449/mo — EcoHost</title>
+    <meta name="description" content="KVM virtual servers in Mumbai with dedicated CPU slices, full root access and low-latency access across India. VPS from ₹449/mo.">
 
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
@@ -63,6 +63,7 @@
                 <a href="{{ route('hosting.vps') }}" class="hover:text-[var(--eh-primary)] transition">VPS</a>
                 <a href="{{ route('hosting.enterprise') }}" class="hover:text-[var(--eh-primary)] transition">Enterprise</a>
                 <a href="{{ route('hosting.reseller') }}" class="hover:text-[var(--eh-primary)] transition">Reseller</a>
+                <a href=\"{{ route('hosting.dedicated') }}\" class=\"hover:text-[var(--eh-primary)] transition\">Dedicated</a>
             </nav>
             <div class="flex items-center space-x-3">
                 @auth
@@ -82,7 +83,8 @@
             <a href="{{ route('hosting.cloud') }}" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50">Cloud Hosting</a>
             <a href="{{ route('hosting.vps') }}" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50">VPS Hosting</a>
             <a href="{{ route('hosting.enterprise') }}" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50">Enterprise Hosting</a>
-            <a href="{{ route('hosting.reseller') }}" @click="mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-700">Reseller Hosting</a>
+            <a href=\"{{ route('hosting.reseller') }}\" @click=\"mobileMenuOpen = false\" class=\"block py-2 text-sm font-semibold text-slate-700 border-b border-slate-50\">Reseller Hosting</a>
+            <a href=\"{{ route('hosting.dedicated') }}\" @click=\"mobileMenuOpen = false\" class=\"block py-2 text-sm font-semibold text-slate-700\">Dedicated Servers</a>
         </div>
     </header>
 
@@ -108,7 +110,7 @@
                         </span>
                     @endforeach
                 </div>
-                <p class="text-sm font-semibold text-[var(--eh-text-muted)] mt-6">VPS hosting from <strong class="text-[var(--eh-ink)]">₹399/mo</strong> · Full root access · 7-day money-back guarantee</p>
+                <p class="text-sm font-semibold text-[var(--eh-text-muted)] mt-6">VPS hosting from <strong class="text-[var(--eh-ink)]">₹449/mo</strong> · Full root access · 7-day money-back guarantee</p>
             </div>
         </section>
 
@@ -117,7 +119,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center max-w-2xl mx-auto mb-12">
                     <h2 class="font-heading text-3xl sm:text-4xl font-black text-[var(--eh-ink)] tracking-tight">Pick your VPS</h2>
-                    <p class="text-[var(--eh-text-muted)] mt-3">One KVM virtual server in Mumbai, yours alone. Need something bigger? Contact support and we will size a server for your workload.</p>
+                    <p class="text-[var(--eh-text-muted)] mt-3">Five KVM sizes in Mumbai, yours alone — pick the size that fits your workload.</p>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
@@ -162,7 +164,7 @@
                 </div>
 
                 <p class="text-center text-xs text-[var(--eh-text-muted)] mt-12 font-medium">Prices exclude applicable taxes. 7-day money-back guarantee on all hosting purchases.</p>
-                <p class="text-center text-sm text-[var(--eh-text-muted)] mt-4">Need a larger VPS? <a href="mailto:support@ecohost.in" class="font-bold text-[var(--eh-primary)] hover:underline">Talk to sales</a> — we will size a server for your workload.</p>
+                <p class="text-center text-sm text-[var(--eh-text-muted)] mt-4">Need something bigger than VPS Ultra? <a href="mailto:support@ecohost.in" class="font-bold text-[var(--eh-primary)] hover:underline">Talk to sales</a> — we will size a server for your workload.</p>
             </div>
         </section>
 
@@ -182,8 +184,8 @@
                     </div>
                     <div class="bg-white rounded-3xl p-7 border border-[var(--eh-card-border)] eh-card-shadow">
                         <div class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center mb-5"><i data-lucide="zap" class="w-6 h-6"></i></div>
-                        <h3 class="font-heading font-extrabold text-lg text-[var(--eh-ink)] mb-2">Sub-30ms across India</h3>
-                        <p class="text-sm text-[var(--eh-text-muted)] leading-relaxed">Hosted in Mumbai on Enterprise NVMe, so your server answers Indian visitors in under 30 milliseconds. Your users feel the difference.</p>
+                        <h3 class="font-heading font-extrabold text-lg text-[var(--eh-ink)] mb-2">Low latency across India</h3>
+                        <p class="text-sm text-[var(--eh-text-muted)] leading-relaxed">Hosted in Mumbai on Enterprise NVMe, so your server answers Indian visitors fast. Measure the live latency anytime from the Network section on the homepage.</p>
                     </div>
 
                 </div>
@@ -213,8 +215,8 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="rounded-3xl bg-gradient-to-r from-[var(--eh-primary)] to-[var(--eh-primary-2)] px-6 py-12 sm:px-12 text-center text-white eh-card-shadow">
                     <h2 class="font-heading text-3xl sm:text-4xl font-black tracking-tight">Get a server that answers to you</h2>
-                    <p class="text-indigo-100 mt-3 max-w-xl mx-auto">Start with VPS from ₹399/month. No setup fees, free migration, 7-day money-back guarantee.</p>
-                    <a href="#plans" class="inline-block mt-7 px-7 py-3.5 bg-white text-[var(--eh-primary)] font-extrabold text-sm rounded-xl shadow-lg transition transform active:scale-95">See VPS from ₹399/mo</a>
+                    <p class="text-indigo-100 mt-3 max-w-xl mx-auto">Start with VPS from ₹449/month. No setup fees, free migration, 7-day money-back guarantee.</p>
+                    <a href="#plans" class="inline-block mt-7 px-7 py-3.5 bg-white text-[var(--eh-primary)] font-extrabold text-sm rounded-xl shadow-lg transition transform active:scale-95">See VPS from ₹449/mo</a>
                 </div>
             </div>
         </section>
