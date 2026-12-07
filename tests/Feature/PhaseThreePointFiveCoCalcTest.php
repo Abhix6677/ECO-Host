@@ -110,7 +110,7 @@ class PhaseThreePointFiveCoCalcTest extends TestCase
     {
         $this->fakeSuccessfulDeploy('test-uuid-1234');
 
-        $user    = User::factory()->create();
+        $user    = $this->createPaidUser();
         $website = $this->uploadSite($user);
 
         $service = new CoCalcReceiverService();
@@ -146,7 +146,7 @@ class PhaseThreePointFiveCoCalcTest extends TestCase
             ], 200),
         ]);
 
-        $user    = User::factory()->create();
+        $user    = $this->createPaidUser();
         $website = $this->uploadSite($user, 'Remote CoCalc Site');
 
         $this->actingAs($user)->post("/websites/{$website->id}/deploy");
@@ -170,7 +170,7 @@ class PhaseThreePointFiveCoCalcTest extends TestCase
     {
         $this->fakeSuccessfulDeploy();
 
-        $user    = User::factory()->create();
+        $user    = $this->createPaidUser();
         $website = $this->uploadSite($user);
 
         Http::fake([
@@ -190,7 +190,7 @@ class PhaseThreePointFiveCoCalcTest extends TestCase
 
     public function test_cocalc_deploy_falls_back_to_raw_binary_zip_when_multipart_fails(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $website = $this->uploadSite($user, 'Fallback Site');
 
         $callCount = 0;
@@ -228,7 +228,7 @@ class PhaseThreePointFiveCoCalcTest extends TestCase
 
     public function test_ingress_routing_proxies_to_remote_slug_from_live_url(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $website = $this->uploadSite($user, 'Proxy Test Site');
         $website->update([
             'live_url' => self::RECEIVER_URL . '/storage/sites/site-abc987/',

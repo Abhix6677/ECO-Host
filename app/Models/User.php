@@ -57,4 +57,29 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(Deployment::class);
     }
+
+    /**
+     * Entitlement rule -- single source of truth, shared by the HasActivePlan
+     * middleware and the Terminal page: an admin, or a user holding an
+     * ACTIVE order whose term has not expired (ends_at null = no expiry).
+     * Note Order::isActive() does NOT check expiry -- this method does.
+     */
+    public function hasActivePlan(): bool
+    {
+        if ($this->is_admin ?? false) {
+            return true;
+        }
+
+        return $this->orders()
+            ->where('status', 'active')
+            ->where(function ($query) {
+                $query->whereNull('ends_at')->orWhere('ends_at', '>', now());
+            })
+            ->exists();
+    }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
 }

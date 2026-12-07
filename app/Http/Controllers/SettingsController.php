@@ -56,7 +56,7 @@ class SettingsController extends Controller
 
     /**
      * Update user password. Rule (Aarush's decision, 2026-12-05):
-     * exactly 6 numeric digits — same rule as registration and
+     * minimum 6 numeric digits — same rule as registration and
      * reset. This replaces Password::defaults() (min 8) and the old
      * 12-character minimum (see §35).
      */
@@ -66,9 +66,9 @@ class SettingsController extends Controller
 
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'string', 'regex:/^\d{6}$/', 'confirmed'],
+            'password' => ['required', 'string', 'regex:/^\d{6,}$/', 'confirmed'],
         ], [
-            'password.regex' => 'Password must be exactly 6 digits.',
+            'password.regex' => 'Password must be at least 6 digits.',
         ]);
 
         $user->update([

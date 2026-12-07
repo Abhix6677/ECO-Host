@@ -21,4 +21,4 @@ window.FitAddon = { FitAddon };
 window.WebLinksAddon = { WebLinksAddon };
 
 Alpine.start();
-lucide.createIcons();
+lucide.createIcons({ icons: lucide.icons });

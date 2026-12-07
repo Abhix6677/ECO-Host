@@ -17,10 +17,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: ['127.0.0.1']);
         $middleware->prepend(\App\Http\Middleware\DisableExecutionTimeout::class);
         $middleware->prepend(\App\Http\Middleware\CustomDomainIngressMiddleware::class);
+        $middleware->prepend(\App\Http\Middleware\SecureHeaders::class);
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'plan' => \App\Http\Middleware\HasActivePlan::class,
+            'no.cache' => \App\Http\Middleware\NoCacheHeaders::class,
         ]);
         $middleware->validateCsrfTokens(except: [
             'api/*',

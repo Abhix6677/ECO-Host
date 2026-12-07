@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -27,6 +28,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Force https URL generation only when the app URL is https
+        // (production behind Cloudflare). Local http dev
+        // (APP_URL=http://...) is untouched, and the node agent
+        // heartbeat (http://127.0.0.1:8000) is unaffected.
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
         RateLimiter::for('ingress', function (Request $request) {
             return Limit::perMinute((int) config('ecohost.ingress_rate_limit_per_minute', 300))
                 ->by($request->ip());

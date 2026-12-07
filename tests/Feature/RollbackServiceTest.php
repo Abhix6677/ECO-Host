@@ -17,7 +17,7 @@ class RollbackServiceTest extends TestCase
 
     public function test_can_archive_deployment_package_and_verify_checksum_parity(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $website = Website::create([
             'uuid' => (string) \Illuminate\Support\Str::uuid(),
             'user_id' => $user->id,
@@ -57,8 +57,8 @@ class RollbackServiceTest extends TestCase
 
     public function test_rollback_endpoint_requires_auth_and_ownership(): void
     {
-        $owner = User::factory()->create();
-        $stranger = User::factory()->create();
+        $owner = $this->createPaidUser();
+        $stranger = $this->createPaidUser();
 
         $website = Website::create([
             'uuid' => (string) \Illuminate\Support\Str::uuid(),
@@ -88,7 +88,7 @@ class RollbackServiceTest extends TestCase
 
     public function test_owner_can_rollback_to_target_deployment(): void
     {
-        $owner = User::factory()->create();
+        $owner = $this->createPaidUser();
 
         $website = Website::create([
             'uuid' => (string) \Illuminate\Support\Str::uuid(),

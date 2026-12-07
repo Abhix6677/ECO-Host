@@ -48,7 +48,7 @@ class PhaseTwoWebsiteUploadTest extends TestCase
 
     public function test_upload_page_renders(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $response = $this->actingAs($user)->get('/websites/create');
         $response->assertStatus(200);
         $response->assertSee('Upload New Website');
@@ -56,7 +56,7 @@ class PhaseTwoWebsiteUploadTest extends TestCase
 
     public function test_websites_index_renders(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $response = $this->actingAs($user)->get('/websites');
         $response->assertStatus(200);
         $response->assertSee('My Websites');
@@ -64,7 +64,7 @@ class PhaseTwoWebsiteUploadTest extends TestCase
 
     public function test_valid_zip_uploads_successfully(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $response = $this->actingAs($user)->post('/websites', [
             'name'     => 'My Portfolio Site',
             'zip_file' => $this->createValidZip(),
@@ -79,7 +79,7 @@ class PhaseTwoWebsiteUploadTest extends TestCase
 
     public function test_upload_creates_storage_directory(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $this->actingAs($user)->post('/websites', [
             'name'     => 'Storage Dir Test',
             'zip_file' => $this->createValidZip(),
@@ -93,7 +93,7 @@ class PhaseTwoWebsiteUploadTest extends TestCase
 
     public function test_zip_without_index_html_is_rejected(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $response = $this->actingAs($user)->post('/websites', [
             'name'     => 'No Index Site',
             'zip_file' => $this->createZipWithoutIndex(),
@@ -104,7 +104,7 @@ class PhaseTwoWebsiteUploadTest extends TestCase
 
     public function test_zip_with_php_file_is_rejected(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $response = $this->actingAs($user)->post('/websites', [
             'name'     => 'Hacker Site',
             'zip_file' => $this->createZipWithPhp(),
@@ -115,7 +115,7 @@ class PhaseTwoWebsiteUploadTest extends TestCase
 
     public function test_upload_requires_name(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $response = $this->actingAs($user)->post('/websites', [
             'zip_file' => $this->createValidZip(),
         ]);
@@ -124,7 +124,7 @@ class PhaseTwoWebsiteUploadTest extends TestCase
 
     public function test_upload_requires_zip_file(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $response = $this->actingAs($user)->post('/websites', [
             'name' => 'No File Site',
         ]);
@@ -133,7 +133,7 @@ class PhaseTwoWebsiteUploadTest extends TestCase
 
     public function test_user_can_delete_own_website(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $this->actingAs($user)->post('/websites', [
             'name'     => 'Site To Delete',
             'zip_file' => $this->createValidZip(),
@@ -147,8 +147,8 @@ class PhaseTwoWebsiteUploadTest extends TestCase
 
     public function test_user_cannot_delete_another_users_website(): void
     {
-        $userA = User::factory()->create();
-        $userB = User::factory()->create();
+        $userA = $this->createPaidUser();
+        $userB = $this->createPaidUser();
         $this->actingAs($userA)->post('/websites', [
             'name'     => 'User A Site',
             'zip_file' => $this->createValidZip(),
@@ -161,8 +161,8 @@ class PhaseTwoWebsiteUploadTest extends TestCase
 
     public function test_websites_are_isolated_per_user(): void
     {
-        $userA = User::factory()->create();
-        $userB = User::factory()->create();
+        $userA = $this->createPaidUser();
+        $userB = $this->createPaidUser();
 
         // Create a website directly in the DB for userA (bypassing upload to avoid session bleed)
         $userA->websites()->create([
@@ -183,7 +183,7 @@ class PhaseTwoWebsiteUploadTest extends TestCase
 
     public function test_github_repo_import_success(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $zipFile = $this->createValidZip();
 
         \Illuminate\Support\Facades\Http::fake([
@@ -208,7 +208,7 @@ class PhaseTwoWebsiteUploadTest extends TestCase
 
     public function test_upload_with_nested_folder_and_macosx_unwraps_cleanly(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
 
         $tempPath = tempnam(sys_get_temp_dir(), 'ecohost_nested_') . '.zip';
         $zip = new ZipArchive();
@@ -235,7 +235,7 @@ class PhaseTwoWebsiteUploadTest extends TestCase
 
     public function test_website_status_endpoint_returns_json_state(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $website = Website::create([
             'uuid'              => (string) \Illuminate\Support\Str::uuid(),
             'user_id'           => $user->id,
@@ -272,8 +272,8 @@ class PhaseTwoWebsiteUploadTest extends TestCase
 
     public function test_website_status_endpoint_forbids_unauthorized_user(): void
     {
-        $owner = User::factory()->create();
-        $otherUser = User::factory()->create();
+        $owner = $this->createPaidUser();
+        $otherUser = $this->createPaidUser();
 
         $website = Website::create([
             'uuid'              => (string) \Illuminate\Support\Str::uuid(),

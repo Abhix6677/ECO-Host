@@ -173,7 +173,7 @@ Route::any('/storage/sites/{slug}/{path?}', function ($slug, $path = '') {
   ->where('path', '.*');
 
 // Authentication Routes
-Route::middleware('guest')->group(function () {
+Route::middleware(['guest', 'no.cache'])->group(function () {
     Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
     Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:register');
 
@@ -229,15 +229,21 @@ Route::middleware('auth')->group(function () {
     Route::post('/websites/{website}/custom-domain', [WebsiteController::class, 'attachDomain'])->name('websites.custom-domain.attach');
     Route::post('/websites/{website}/custom-domain/verify', [WebsiteController::class, 'verifyDomain'])->name('websites.custom-domain.verify');
     Route::delete('/websites/{website}/custom-domain', [WebsiteController::class, 'removeDomain'])->name('websites.custom-domain.remove');
-    Route::resource('websites', WebsiteController::class)->only(['index', 'create', 'store', 'show', 'destroy']);
+    Route::resource('websites', WebsiteController::class)->only(['create', 'store'])->middleware('plan');
+    Route::resource('websites', WebsiteController::class)->only(['index', 'show', 'destroy']);
 
     // Deployment Routes
-    Route::post('/websites/{website}/deploy', [DeploymentController::class, 'deploy'])->name('websites.deploy');
-    Route::post('/websites/{website}/deployments/{deployment}/rollback', [DeploymentController::class, 'rollback'])->name('websites.deployments.rollback');
+    Route::post('/websites/{website}/deploy', [DeploymentController::class, 'deploy'])->middleware('plan')->name('websites.deploy');
+    Route::post('/websites/{website}/deployments/{deployment}/rollback', [DeploymentController::class, 'rollback'])->middleware('plan')->name('websites.deployments.rollback');
     Route::get('/deployments', [DeploymentController::class, 'index'])->name('deployments.index');
 
     // Unified Web Terminal & Distributed Cluster Routes
+    // Terminal page itself is NOT plan-gated: plan-less users land ON
+    // this page (locked panel + upgrade options) instead of being
+    // redirected to the homepage pricing anchor. All terminal
+    // actions below stay inside the plan group.
     Route::get('/terminal', [TerminalController::class, 'index'])->name('terminal.index');
+    Route::middleware('plan')->group(function () {
     Route::post('/terminal/sessions', [TerminalController::class, 'createSession'])->name('terminal.sessions.create');
     Route::post('/terminal/sessions/{session}/rename', [TerminalController::class, 'renameSession'])->name('terminal.sessions.rename');
     Route::post('/terminal/sessions/{session}/switch-node', [TerminalController::class, 'switchNode'])->name('terminal.sessions.switch-node');
@@ -258,6 +264,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/cluster/jobs/{job}', [TerminalController::class, 'getJob'])->name('cluster.jobs.show');
     Route::post('/cluster/jobs/{job}/cancel', [TerminalController::class, 'cancelJob'])->name('cluster.jobs.cancel');
 
+    });
     // Admin Routes
     Route::middleware(['admin'])->group(function () {
         Route::get('/admin/nodes', [AdminController::class, 'nodes'])->name('admin.nodes');

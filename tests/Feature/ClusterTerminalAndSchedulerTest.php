@@ -26,7 +26,7 @@ class ClusterTerminalAndSchedulerTest extends TestCase
     {
         parent::setUp();
 
-        $this->user = User::factory()->create(['name' => 'Cluster Admin', 'email' => 'admin@ecohost.local']);
+        $this->user = $this->createPaidUser(['name' => 'Cluster Admin', 'email' => 'admin@ecohost.local']);
         $this->scheduler = app(ClusterSchedulerService::class);
 
         // Node 1: High-spec Linux server

@@ -71,7 +71,7 @@ class PhaseFourLifecycleTest extends TestCase
 
     public function test_website_details_page_renders_for_owner(): void
     {
-        $user    = User::factory()->create();
+        $user    = $this->createPaidUser();
         $website = $this->uploadSite($user, 'Details Test Site');
 
         $response = $this->actingAs($user)->get("/websites/{$website->id}");
@@ -85,8 +85,8 @@ class PhaseFourLifecycleTest extends TestCase
 
     public function test_website_details_page_forbidden_for_other_user(): void
     {
-        $userA   = User::factory()->create();
-        $userB   = User::factory()->create();
+        $userA   = $this->createPaidUser();
+        $userB   = $this->createPaidUser();
         $website = $this->uploadSite($userA, 'User A Site');
 
         $response = $this->actingAs($userB)->get("/websites/{$website->id}");
@@ -99,7 +99,7 @@ class PhaseFourLifecycleTest extends TestCase
 
     public function test_redeploy_updates_deployment_history_and_logs(): void
     {
-        $user    = User::factory()->create();
+        $user    = $this->createPaidUser();
         $website = $this->uploadSite($user, 'Redeploy Test Site');
 
         // First deploy
@@ -124,7 +124,7 @@ class PhaseFourLifecycleTest extends TestCase
 
     public function test_user_can_delete_website_and_cascade_deployments(): void
     {
-        $user    = User::factory()->create();
+        $user    = $this->createPaidUser();
         $website = $this->uploadSite($user, 'Delete Test Site');
 
         // Deploy first
@@ -142,8 +142,8 @@ class PhaseFourLifecycleTest extends TestCase
 
     public function test_user_cannot_delete_another_users_website(): void
     {
-        $userA   = User::factory()->create();
-        $userB   = User::factory()->create();
+        $userA   = $this->createPaidUser();
+        $userB   = $this->createPaidUser();
         $website = $this->uploadSite($userA, 'Protected Site');
 
         $response = $this->actingAs($userB)->delete("/websites/{$website->id}");
@@ -163,7 +163,7 @@ class PhaseFourLifecycleTest extends TestCase
             ], 200),
         ]);
 
-        $user    = User::factory()->create();
+        $user    = $this->createPaidUser();
         $website = $this->uploadSite($user, 'CoCalc Purge Site');
 
         $response = $this->actingAs($user)->delete("/websites/{$website->id}");

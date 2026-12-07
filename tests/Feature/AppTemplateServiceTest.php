@@ -66,7 +66,7 @@ class AppTemplateServiceTest extends TestCase
 
     public function test_user_can_create_website_from_template_preset(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
 
         $response = $this->actingAs($user)->post(route('websites.store'), [
             'name'         => 'My Tailwind App',
@@ -97,7 +97,7 @@ class AppTemplateServiceTest extends TestCase
 
     public function test_template_creation_rejects_invalid_template_id(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
 
         $response = $this->actingAs($user)->post(route('websites.store'), [
             'name'         => 'Malicious Template Request',
@@ -111,7 +111,7 @@ class AppTemplateServiceTest extends TestCase
 
     public function test_create_view_renders_template_presets(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
 
         $response = $this->actingAs($user)->get(route('websites.create'));
 

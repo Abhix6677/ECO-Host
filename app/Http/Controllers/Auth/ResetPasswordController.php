@@ -24,7 +24,7 @@ class ResetPasswordController extends Controller
 
     /**
      * Reset the user's password with the emailed token.
-     * Password rule (Aarush's decision, 2026-12-05): exactly 6
+     * Password rule (Aarush's correction, 2026-12-07): minimum 6 digits (was exactly 6)
      * numeric digits — same rule as registration. This deliberately
      * replaces the old 12-character minimum (see §35).
      */
@@ -33,9 +33,9 @@ class ResetPasswordController extends Controller
         $request->validate([
             'token' => ['required', 'string'],
             'email' => ['required', 'email'],
-            'password' => ['required', 'string', 'regex:/^\d{6}$/', 'confirmed'],
+            'password' => ['required', 'string', 'regex:/^\d{6,}$/', 'confirmed'],
         ], [
-            'password.regex' => 'Password must be exactly 6 digits.',
+            'password.regex' => 'Password must be at least 6 digits.',
         ]);
 
         $status = Password::reset(

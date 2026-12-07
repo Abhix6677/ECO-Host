@@ -21,16 +21,16 @@ class RegisterController extends Controller
 
     public function register(Request $request)
     {
-        // Password rule (Aarush's decision, 2026-12-05): exactly 6
+        // Password rule (Aarush's correction, 2026-12-07): minimum 6 digits (was exactly 6)
         // numeric digits. This deliberately replaces the Phase 2
         // 12-character minimum — a 6-digit password has only 1,000,000
         // combinations (brute-force risk, recorded in §35).
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'regex:/^\d{6}$/', 'confirmed'],
+            'password' => ['required', 'string', 'regex:/^\d{6,}$/', 'confirmed'],
         ], [
-            'password.regex' => 'Password must be exactly 6 digits.',
+            'password.regex' => 'Password must be at least 6 digits.',
         ]);
 
         $user = User::create([

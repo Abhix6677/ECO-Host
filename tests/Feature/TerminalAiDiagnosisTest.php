@@ -19,7 +19,7 @@ class TerminalAiDiagnosisTest extends TestCase
     {
         parent::setUp();
 
-        $this->user = User::factory()->create([
+        $this->user = $this->createPaidUser([
             'email' => 'sre-engineer@ecohost.local',
         ]);
 

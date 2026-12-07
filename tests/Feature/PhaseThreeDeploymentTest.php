@@ -73,7 +73,7 @@ class PhaseThreeDeploymentTest extends TestCase
 
     public function test_deployments_index_renders(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $response = $this->actingAs($user)->get('/deployments');
         $response->assertStatus(200);
         $response->assertSee('Deployment History');
@@ -85,7 +85,7 @@ class PhaseThreeDeploymentTest extends TestCase
 
     public function test_deploy_creates_deployment_record(): void
     {
-        $user    = User::factory()->create();
+        $user    = $this->createPaidUser();
         $website = $this->uploadSite($user);
 
         $this->actingAs($user)->post("/websites/{$website->id}/deploy");
@@ -98,7 +98,7 @@ class PhaseThreeDeploymentTest extends TestCase
 
     public function test_successful_deploy_marks_website_live(): void
     {
-        $user    = User::factory()->create();
+        $user    = $this->createPaidUser();
         $website = $this->uploadSite($user);
 
         $this->actingAs($user)->post("/websites/{$website->id}/deploy");
@@ -110,7 +110,7 @@ class PhaseThreeDeploymentTest extends TestCase
 
     public function test_successful_deploy_records_live_url(): void
     {
-        $user    = User::factory()->create();
+        $user    = $this->createPaidUser();
         $website = $this->uploadSite($user);
 
         $this->actingAs($user)->post("/websites/{$website->id}/deploy");
@@ -124,7 +124,7 @@ class PhaseThreeDeploymentTest extends TestCase
 
     public function test_deploy_stores_cocalc_path(): void
     {
-        $user    = User::factory()->create();
+        $user    = $this->createPaidUser();
         $website = $this->uploadSite($user);
 
         $this->actingAs($user)->post("/websites/{$website->id}/deploy");
@@ -137,7 +137,7 @@ class PhaseThreeDeploymentTest extends TestCase
 
     public function test_deploy_captures_log_output(): void
     {
-        $user    = User::factory()->create();
+        $user    = $this->createPaidUser();
         $website = $this->uploadSite($user);
 
         $this->actingAs($user)->post("/websites/{$website->id}/deploy");
@@ -149,7 +149,7 @@ class PhaseThreeDeploymentTest extends TestCase
 
     public function test_deploy_redirects_to_websites_on_success(): void
     {
-        $user    = User::factory()->create();
+        $user    = $this->createPaidUser();
         $website = $this->uploadSite($user);
 
         $response = $this->actingAs($user)->post("/websites/{$website->id}/deploy");
@@ -160,8 +160,8 @@ class PhaseThreeDeploymentTest extends TestCase
 
     public function test_unauthorized_user_cannot_deploy_another_users_site(): void
     {
-        $userA   = User::factory()->create();
-        $userB   = User::factory()->create();
+        $userA   = $this->createPaidUser();
+        $userB   = $this->createPaidUser();
         $website = $this->uploadSite($userA);
 
         $response = $this->actingAs($userB)->post("/websites/{$website->id}/deploy");
@@ -170,7 +170,7 @@ class PhaseThreeDeploymentTest extends TestCase
 
     public function test_deploy_fails_gracefully_when_source_missing(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
 
         $website = $user->websites()->create([
             'uuid'              => Str::uuid(),
@@ -192,7 +192,7 @@ class PhaseThreeDeploymentTest extends TestCase
 
     public function test_redeploy_creates_additional_deployment_record(): void
     {
-        $user    = User::factory()->create();
+        $user    = $this->createPaidUser();
         $website = $this->uploadSite($user);
 
         $this->actingAs($user)->post("/websites/{$website->id}/deploy");
@@ -227,7 +227,7 @@ class PhaseThreeDeploymentTest extends TestCase
 
     public function test_websites_deploy_artisan_command_deploys_site(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $website = $this->uploadSite($user);
 
         $this->artisan('websites:deploy', ['website' => (string) $website->id])

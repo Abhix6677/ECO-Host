@@ -35,19 +35,18 @@ class PhaseOneAuthAndDashboardTest extends TestCase
     }
 
     /**
-     * Password rule (Aarush's decision, 2026-12-05, §35): exactly 6
+     * Password rule (Aarush's correction, 2026-12-07): at least 6
      * numeric digits. This REPLACES the old Phase 2 12-character
      * minimum (F14) — the old test asserted rejection of an 11-char
-     * password; the new rule rejects anything that is not exactly
-     * 6 digits. A 6-digit password is accepted (see
+     * password; the new rule rejects anything that is not numeric
+     * or is shorter than 6 digits. A 6-digit password is accepted (see
      * test_new_users_can_register).
      */
-    public function test_registration_requires_exactly_6_digit_password(): void
+    public function test_registration_requires_at_least_6_digit_password(): void
     {
         $rejected = [
             'password123', // 11 chars, letters — was rejected by the old 12-min rule too
             '12345',       // 5 digits — too short
-            '1234567',     // 7 digits — too long
             'abc123',      // 6 chars but contains letters
         ];
 

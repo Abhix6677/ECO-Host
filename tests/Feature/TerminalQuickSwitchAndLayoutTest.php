@@ -14,7 +14,7 @@ class TerminalQuickSwitchAndLayoutTest extends TestCase
 
     public function test_terminal_view_renders_nodes_and_hotkey_palette_data(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $node1 = Node::create([
             'name' => 'Edge-Worker-Alpha',
             'slug' => 'edge-worker-alpha',
@@ -58,7 +58,7 @@ class TerminalQuickSwitchAndLayoutTest extends TestCase
 
     public function test_terminal_view_injects_clean_json_nodelist(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $node = Node::create([
             'name' => 'Zero-Latency-Node',
             'slug' => 'zero-latency-node',
@@ -83,7 +83,7 @@ class TerminalQuickSwitchAndLayoutTest extends TestCase
 
     public function test_terminal_view_shows_pencil_icon_and_inline_rename_controls(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
 
         $response = $this->actingAs($user)->get(route('terminal.index'));
 
@@ -96,7 +96,7 @@ class TerminalQuickSwitchAndLayoutTest extends TestCase
 
     public function test_user_can_rename_terminal_session(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $session = TerminalSession::create([
             'user_id' => $user->id,
             'name' => 'Initial Session Name',
@@ -121,7 +121,7 @@ class TerminalQuickSwitchAndLayoutTest extends TestCase
 
     public function test_rename_fails_with_empty_or_invalid_name(): void
     {
-        $user = User::factory()->create();
+        $user = $this->createPaidUser();
         $session = TerminalSession::create([
             'user_id' => $user->id,
             'name' => 'Valid Name',
@@ -142,8 +142,8 @@ class TerminalQuickSwitchAndLayoutTest extends TestCase
 
     public function test_unauthorized_user_cannot_rename_another_users_session(): void
     {
-        $owner = User::factory()->create();
-        $otherUser = User::factory()->create();
+        $owner = $this->createPaidUser();
+        $otherUser = $this->createPaidUser();
         $session = TerminalSession::create([
             'user_id' => $owner->id,
             'name' => 'Owner Session',
