@@ -61,25 +61,84 @@ class TerminalController extends Controller
         $nodes = Node::orderBy('name')->get();
         $clusterMetrics = $this->scheduler->getClusterMetrics();
 
-        // Get or create active terminal session for this user
-        $session = null;
-        if ($request->has('session_id')) {
-            $session = TerminalSession::find($request->input('session_id'));
-            if ($session && $session->user_id && $session->user_id !== $user?->id && !($user?->is_admin ?? false)) {
-                $session = null;
+        // Plan-aware terminal access -- the SAME rule as the HasActivePlan
+        // middleware (admin bypass; otherwise an active, unexpired order).
+        // A plan-less user still lands ON this page (no redirect); only the
+        // terminal itself is locked, with upgrade options beside it.
+        $isAdmin = (bool) ($user?->is_admin ?? false);
+        $hasTerminalAccess = (bool) $user && ($isAdmin || $user->hasActivePlan());
+
+        $activeOrder = null;
+        if ($user && !$isAdmin) {
+            $activeOrder = $user->orders()
+                ->where('status', 'active')
+                ->where(function ($query) {
+                    $query->whereNull('ends_at')->orWhere('ends_at', '>', now());
+                })
+                ->latest()
+                ->first();
+        }
+
+        $allPlans = config('plans.plans', []);
+        $currentPlan = ($activeOrder && isset($allPlans[$activeOrder->plan_slug]))
+            ? $allPlans[$activeOrder->plan_slug]
+            : null;
+
+        // Upgrade ladder: Shared + Business + Cloud plans the user does NOT
+        // already hold (owned slugs excluded -- an owned plan never shows an
+        // upgrade card). Shown grouped by product, with a per-plan card.
+        $ownedSlugs = [];
+        if ($user) {
+            $ownedSlugs = $user->orders()
+                ->where('status', 'active')
+                ->where(function ($query) {
+                    $query->whereNull('ends_at')->orWhere('ends_at', '>', now());
+                })
+                ->pluck('plan_slug')->all();
+        }
+        $upgradeGroups = [];
+        foreach (config('plans.products', []) as $productKey => $product) {
+            if (! in_array($productKey, ['shared', 'business', 'cloud'], true)) {
+                continue;
+            }
+            $plans = [];
+            foreach ($product['plans'] ?? [] as $slug) {
+                if (in_array($slug, $ownedSlugs, true) || ! isset($allPlans[$slug])) {
+                    continue;
+                }
+                $plans[] = $this->terminalPlanCard($allPlans[$slug]);
+            }
+            if ($plans) {
+                $upgradeGroups[] = [
+                    'key' => $productKey,
+                    'name' => $product['name'],
+                    'plans' => $plans,
+                ];
             }
         }
 
-        if (!$session) {
-            $defaultNode = $nodes->first(fn(Node $n) => $n->isUsableForJobs()) ?? $nodes->first();
-            $session = TerminalSession::create([
-                'user_id' => $user ? $user->id : null,
-                'name' => 'Cluster Session #' . rand(100, 999),
-                'mode' => TerminalSession::MODE_NORMAL,
-                'active_node_id' => $defaultNode ? $defaultNode->id : null,
-                'status' => 'active',
-                'working_directory' => '~',
-            ]);
+        // Get or create active terminal session for this user -- ONLY when
+        // the terminal is unlocked. A plan-less visit must not mint sessions.
+        $session = null;
+        if ($hasTerminalAccess) {
+            if ($request->has('session_id')) {
+                $session = TerminalSession::find($request->input('session_id'));
+                if ($session && $session->user_id && $session->user_id !== $user?->id && !($user?->is_admin ?? false)) {
+                    $session = null;
+                }
+            }
+
+            if (!$session) {
+                $defaultNode = $nodes->first(fn(Node $n) => $n->isUsableForJobs()) ?? $nodes->first();
+                $session = TerminalSession::create([
+                    'user_id' => $user ? $user->id : null,
+                    'name' => 'Cluster Session #' . rand(100, 999),
+                    'mode' => TerminalSession::MODE_NORMAL,
+                    'active_node_id' => $defaultNode ? $defaultNode->id : null,
+                    'status' => 'active',
+                    'working_directory' => '~',
+                ]);
+            }
         }
 
         $recentJobsQuery = DistributedJob::with(['tasks.node', 'user'])->latest();
@@ -106,6 +165,44 @@ class TerminalController extends Controller
             'nodesList' => $nodesList,
             'clusterMetrics' => $clusterMetrics,
             'recentJobs' => $recentJobs,
+            'hasTerminalAccess' => $hasTerminalAccess,
+            'isAdmin' => $isAdmin,
+            'activeOrder' => $activeOrder,
+            'currentPlan' => $currentPlan,
+            'upgradeGroups' => $upgradeGroups,
+        ]);
+    }
+
+    /**
+     * Shape one config plan for the Terminal page rail: the plan itself plus
+     * a short comparison row (websites / storage / terminal / deploy) and a
+     * terminal note. Terminal access unlocks with ANY active plan (that is
+     * the HasActivePlan rule), so a plan whose feature list does not name
+     * the terminal still says so honestly.
+     */
+    private function terminalPlanCard(array $plan): array
+    {
+        $features = $plan['features'] ?? [];
+        $pick = function (array $needles) use ($features) {
+            foreach ($features as $feature) {
+                foreach ($needles as $needle) {
+                    if (stripos($feature, $needle) !== false) {
+                        return $feature;
+                    }
+                }
+            }
+            return null;
+        };
+        $terminalFeature = $pick(['terminal']);
+
+        return array_merge($plan, [
+            'terminal_note' => $terminalFeature ?: 'Terminal unlocks with this plan',
+            'compare' => [
+                'websites' => $pick(['website']) ?: '—',
+                'storage' => $pick(['storage', 'NVMe', 'SSD']) ?: '—',
+                'terminal' => $terminalFeature ? 'Yes' : 'Yes — with any active plan',
+                'deploy' => $pick(['deploy', 'ZIP']) ?: '—',
+            ],
         ]);
     }
 

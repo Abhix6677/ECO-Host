@@ -5,6 +5,13 @@
 @section('content')
 {{-- xterm.js + Fit/WebLinks addons are bundled locally via Vite (resources/js/app.js) — no CDN. --}}
 
+{{-- Terminal page: dedicated two-column layout. Left = terminal area (or the
+     locked upgrade panel when the user has no active plan); right = Plans &
+     options rail. A plan-less user stays ON this page -- no redirect to the
+     homepage pricing anchor. --}}
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
+    <div class="xl:col-span-2 space-y-4 min-w-0">
+        @if($hasTerminalAccess ?? false)
 <div x-data="clusterTerminal()" x-init="initTerminal()" class="space-y-4">
 
     <!-- Top Cluster Telemetry Header Bar -->
@@ -853,7 +860,18 @@
     </div>
 
 </div>
+        @else
+            {{-- Terminal locked: no active plan. The terminal itself stays
+                 blocked (gating intact) -- this panel is the upgrade path. --}}
+            @include('terminal.partials.locked-panel')
+        @endif
+    </div>
 
+    {{-- Plans & options rail (always visible on this page). --}}
+    @include('terminal.partials.plans-panel')
+</div>
+
+@if($hasTerminalAccess ?? false)
 @php
     $formattedNodesList = $nodesList ?? (isset($nodes) && $nodes instanceof \Illuminate\Support\Collection ? $nodes->map(function($n) {
         return [
@@ -1658,4 +1676,5 @@ function clusterTerminal() {
     };
 }
 </script>
+@endif
 @endsection
